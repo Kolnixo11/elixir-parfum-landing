@@ -80,7 +80,7 @@
       <div class="presentacion">
         <div id="texto-portada"></div>
         <div class="acciones">
-          <button class="boton dorado" data-accion="agregar" id="agregar"><svg aria-hidden="true"><use href="#bolsa"/></svg>Añadir a la bolsa</button>
+          <button class="boton dorado" data-accion="agregar" id="agregar"><svg aria-hidden="true"><use href="#bolsa"/></svg><span id="agregar-texto">Añadir a la bolsa</span></button>
           <button class="icono circulo acceso-wa" data-accion="directo" id="directo" title="Pedir por WhatsApp" aria-label="Pedir por WhatsApp"><svg aria-hidden="true"><use href="#whatsapp"/></svg></button>
           <button class="enlace" data-accion="ficha" id="detalles">Ver detalles</button>
         </div>
@@ -100,7 +100,10 @@
       <div class="limite">
         <div class="fila-catalogo">
           <h2 id="titulo-catalogo">Catálogo</h2>
-          <div id="filtros" role="group" aria-label="Filtrar por familia olfativa"></div>
+          <div class="catalogo-acciones">
+            <div id="modo-catalogo"></div>
+            <div id="filtros" role="group" aria-label="Filtrar por familia olfativa"></div>
+          </div>
         </div>
         <p class="solo-lector" role="status" id="coincidencias"></p>
         <div id="productos"></div>

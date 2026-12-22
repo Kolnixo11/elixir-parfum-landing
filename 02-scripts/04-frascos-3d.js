@@ -183,7 +183,8 @@ const FrascosElixir = (() => {
     g.clearColor(0,0,0,0);g.uniform1i(U.foto,0);
     const locales=obtenerTexturas();
     async function preparar(p){
-      if (!perfiles[p.id]) return;
+      const clave = p.visual3d || p.id;
+      if (!perfiles[clave]) return;
       await locales;
       const ruta=window.ELIXIR_LOCAL?.[p.frasco] || p.frasco;
       if(!texturas.has(ruta)){
@@ -205,11 +206,11 @@ const FrascosElixir = (() => {
         }));
       }
       const tex=await texturas.get(ruta);
-      const {vertices,caras,color,mapa}=geometria(p.id);
+      const {vertices,caras,color,mapa}=geometria(clave);
       const v=g.createBuffer(),f=g.createBuffer();
       g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,vertices,g.STATIC_DRAW);
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,f);g.bufferData(g.ELEMENT_ARRAY_BUFFER,caras,g.STATIC_DRAW);
-      modelos.set(p.id,{v,f,color,mapa,tex,n:caras.length});
+      modelos.set(clave,{v,f,color,mapa,tex,n:caras.length});
     }
     function dibujar(id,angulo,inclina,cabeceo,sube,zoom,tiempo) {
       const m=modelos.get(id);

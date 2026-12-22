@@ -17,7 +17,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/01-oud.webp",
       id: "oud", nombre: "Oud Royal", familia: "Amaderada", publico: "Unisex",
-      tipo: "Eau de Parfum", ml: 100, precio: 89,
+      tipo: "Eau de Parfum", ml: 100, precio: 89, precioMayor: 65, stock: 12,
       frase: "La rosa de Damasco se funde con la madera de oud sobre un fondo cálido de ámbar.",
       notas: ["Azafrán y pimienta rosa", "Rosa de Damasco", "Madera de oud y ámbar"],
       intensidad: "Intensa", momento: "Para una cena o una noche especial.",
@@ -39,7 +39,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/02-fleur.webp",
       id: "fleur", nombre: "Fleur de Soie", familia: "Floral", publico: "Mujer",
-      tipo: "Eau de Parfum", ml: 75, precio: 79,
+      tipo: "Eau de Parfum", ml: 75, precio: 79, precioMayor: 59, stock: 8,
       frase: "Un toque jugoso de lichi abre paso a la peonía y a un suave velo de almizcle blanco.",
       notas: ["Lichi y pera", "Peonía y rosa", "Algodón, almizcle blanco y cedro"],
       intensidad: "Suave", momento: "Para una mañana tranquila o una tarde al aire libre.",
@@ -59,7 +59,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/03-azur.webp",
       id: "azur", nombre: "Azur", familia: "Fresca", publico: "Hombre",
-      tipo: "Eau de Parfum", ml: 100, precio: 75,
+      tipo: "Eau de Parfum", ml: 100, precio: 75, precioMayor: 56, stock: 15,
       frase: "Bergamota y menta sobre un acorde marino que recuerda la brisa de la costa.",
       notas: ["Bergamota y lima", "Menta y acorde marino", "Vetiver y cedro"],
       intensidad: "Media", momento: "Para el día a día, especialmente cuando hace calor.",
@@ -79,7 +79,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/04-ambre.webp",
       id: "ambre", nombre: "Ambre Nuit", familia: "Dulce", publico: "Unisex",
-      tipo: "Eau de Parfum", ml: 100, precio: 95,
+      tipo: "Eau de Parfum", ml: 100, precio: 95, precioMayor: 70, stock: 6,
       frase: "La vainilla y el ámbar se mezclan con un toque de canela y madera de sándalo.",
       notas: ["Canela y mandarina", "Orquídea y vainilla", "Ámbar, vainilla y sándalo"],
       intensidad: "Intensa", momento: "Para tardes frescas y planes después del atardecer.",
@@ -98,3 +98,127 @@ const TIENDA = {
     }
   ]
 };
+
+/* Puente entre la API real (/api/perfumes) y la landing.
+   Si la API no responde (por ejemplo en la copia estática de pruebas),
+   se usa TIENDA.productos como catálogo local de respaldo. */
+const APIElixir = (() => {
+  const ESTILOS = Object.fromEntries(TIENDA.productos.map(p => [p.id, p]));
+  const PRESET_POR_NOMBRE = {
+    "oud royal": "oud",
+    "fleur de soie": "fleur",
+    "azur": "azur",
+    "ambre nuit": "ambre"
+  };
+  const ESTILO_POR_FAMILIA = {
+    Amaderada: "oud",
+    Floral: "fleur",
+    Fresca: "azur",
+    Dulce: "ambre"
+  };
+
+  const normalizarTexto = (texto) => String(texto ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+  const notaCorta = (texto) => {
+    const valor = String(texto ?? "").trim();
+    if (!valor) return "Nota";
+    return valor.split(/\s*(?:,|;|\/|\by\b)\s*/i)[0].trim() || "Nota";
+  };
+
+  const estiloDe = (familia, categoria, nombre) => {
+    const claveNombre = PRESET_POR_NOMBRE[normalizarTexto(nombre)] || null;
+    const clave = claveNombre || ESTILO_POR_FAMILIA[familia] || (categoria === "Damas" ? "fleur" : "azur");
+    return { clave: claveNombre, estilo: ESTILOS[clave] || ESTILOS.oud };
+  };
+
+  function deApi(p) {
+    const { clave, estilo } = estiloDe(p.familia, p.categoria, p.nombre);
+    const salida = String(p.notas_salida || "").trim();
+    const corazon = String(p.notas_corazon || "").trim();
+    const fondo = String(p.notas_fondo || "").trim();
+    return {
+      // Estilo visual (fondos, notas ilustradas y visor 3D) asociado a la familia o al preset.
+      ambiente: estilo.ambiente,
+      filaNotas: estilo.filaNotas,
+      tono: estilo.tono,
+      luz: estilo.luz,
+      filtroNotas: estilo.filtroNotas,
+      composicionNotas: estilo.composicionNotas,
+      frasco: estilo.frasco,
+      posicion: estilo.posicion,
+      id: String(p.id),
+      apiId: p.id,
+      fuente: "api",
+      visual3d: clave,
+      nombre: p.nombre,
+      marca: p.marca || "Elixir Parfum",
+      categoria: p.categoria,
+      publico: p.categoria,
+      familia: p.familia || "Otras",
+      tipo: "Perfume",
+      ml: Number(p.ml),
+      descripcion: p.descripcion || "",
+      frase: p.descripcion || "Una fragancia de Elixir Parfum.",
+      notas: [salida || "Por definir", corazon || "Por definir", fondo || "Por definir"],
+      destacadas: [notaCorta(salida), notaCorta(corazon), notaCorta(fondo)],
+      precio_detal: Number(p.precio_detal),
+      precio_mayor: Number(p.precio_mayor),
+      stock: Math.max(0, Number(p.stock) || 0),
+      mas_vendido: Boolean(p.mas_vendido),
+      activo: Boolean(p.activo),
+      imagen_url: p.imagen_url || "",
+      orden: Number(p.orden) || 0,
+      updated_at: p.updated_at || ""
+    };
+  }
+
+  function deLocal(p) {
+    const categoria = p.publico === "Mujer" ? "Damas" : p.publico === "Hombre" ? "Caballeros" : "Unisex";
+    return {
+      ...p,
+      id: String(p.id),
+      fuente: "local",
+      visual3d: p.id,
+      categoria,
+      marca: p.marca || "Elixir Parfum",
+      publico: p.publico,
+      tipo: p.tipo || "Perfume",
+      precio_detal: Number(p.precio),
+      precio_mayor: Number(p.precioMayor ?? Math.round(p.precio * 0.8 * 100) / 100),
+      stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 20,
+      activo: true,
+      imagen_url: null
+    };
+  }
+
+  async function cargarCatalogo() {
+    try {
+      const control = new AbortController();
+      const limite = setTimeout(() => control.abort(), 4500);
+      let respuesta;
+      try {
+        respuesta = await fetch("/api/perfumes", {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: control.signal
+        });
+      } finally {
+        clearTimeout(limite);
+      }
+      const tipo = respuesta.headers.get("content-type") || "";
+      if (!respuesta.ok || !tipo.includes("application/json")) throw new Error("API no disponible");
+      const datos = await respuesta.json();
+      if (!Array.isArray(datos)) throw new Error("Respuesta de API inválida");
+      return { fuente: "api", productos: datos.map(deApi) };
+    } catch (error) {
+      return { fuente: "local", productos: TIENDA.productos.map(deLocal), error };
+    }
+  }
+
+  return { cargarCatalogo, ESTILOS };
+})();
