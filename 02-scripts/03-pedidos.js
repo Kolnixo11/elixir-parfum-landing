@@ -1,6 +1,8 @@
 // Pedidos directos, sin servidor. Se prepara el texto solo con artículos del catálogo.
 // El navegador contacta con WhatsApp únicamente si el cliente pulsa el enlace.
 const PedidosElixir = (() => {
+  const descuentoDe = (p) => Math.min(90, Math.max(0, Math.round(Number(p && p.descuento) || 0)));
+
   function preparar(lineas, config, opciones = {}) {
     const numero = String(config.whatsapp || "").replace(/[\s()+-]/g, "");
     const valido = /^[1-9]\d{7,14}$/.test(numero);
@@ -15,19 +17,33 @@ const PedidosElixir = (() => {
 
     const totales = [];
     let centimos = 0;
+    let ahorroCentimos = 0;
 
     for (const [id, cantidad] of lineas) {
       const p = config.productos.find(item => String(item.id) === String(id));
       if (!p || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > 99) continue;
 
-      const precio = modo === "mayor"
+      // Precio de lista según la modalidad elegida (Detal o Mayor).
+      const precioLista = modo === "mayor"
         ? Number(p.precio_mayor ?? p.precio ?? 0)
         : Number(p.precio_detal ?? p.precio ?? 0);
-      const unidad = Math.round(precio * 100);
-      centimos += unidad * cantidad;
+      const unidadLista = Math.round(precioLista * 100);
+
+      // El descuento porcentual se aplica igual a Detal y a Mayor.
+      const descuento = descuentoDe(p);
+      const unidadFinal = Math.round(unidadLista * (1 - descuento / 100));
+      const ahorroUnidad = Math.max(0, unidadLista - unidadFinal);
+
+      centimos += unidadFinal * cantidad;
+      ahorroCentimos += ahorroUnidad * cantidad;
+
+      const detalleDescuento = descuento > 0
+        ? ` (${descuento}% dto., antes ${formato.format(unidadLista / 100)})`
+        : "";
       totales.push(
         cantidad + " × " + p.nombre + " (" + p.ml + " ml)" +
-        " · " + formato.format(unidad / 100) + " c/u = " + formato.format(unidad * cantidad / 100)
+        " · " + formato.format(unidadFinal / 100) + " c/u" + detalleDescuento +
+        " = " + formato.format(unidadFinal * cantidad / 100)
       );
     }
 
@@ -36,6 +52,7 @@ const PedidosElixir = (() => {
       "¡Hola, Elixir Parfum! Me gustaría pedir:", "",
       "Modalidad de precios: " + (modo === "mayor" ? "Mayor" : "Detal"), "",
       ...totales, "",
+      ...(ahorroCentimos > 0 ? ["Ahorro por descuentos: " + formato.format(ahorroCentimos / 100) + " " + config.moneda, ""] : []),
       "Subtotal: " + subtotal + " " + config.moneda,
       "Entrega: " + entrega + (destino ? " · " + destino : ""), "",
       "¿Me confirman disponibilidad, costo de " +
@@ -45,6 +62,7 @@ const PedidosElixir = (() => {
 
     return {
       texto, subtotal, numero, modo, entrega, destino,
+      ahorro: formato.format(ahorroCentimos / 100),
       enlace: valido && texto ? "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto) : ""
     };
   }

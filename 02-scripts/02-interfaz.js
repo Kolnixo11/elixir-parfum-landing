@@ -32,9 +32,27 @@
     style: "currency", currency: moneda, currencyDisplay: "narrowSymbol", minimumFractionDigits: 2
   });
   const formatoMoneda = valor => dinero.format(Number(valor) || 0);
-  const precioDe = (p, modo = modoPrecio) => modo === "mayor"
+  const descuentoDe = p => Math.min(90, Math.max(0, Math.round(Number(p?.descuento) || 0)));
+  const precioListaDe = (p, modo = modoPrecio) => modo === "mayor"
     ? Number(p?.precio_mayor ?? p?.precio ?? 0)
     : Number(p?.precio_detal ?? p?.precio ?? 0);
+  const precioDe = (p, modo = modoPrecio) => {
+    const lista = precioListaDe(p, modo);
+    const descuento = descuentoDe(p);
+    return descuento > 0 ? Math.round(lista * (1 - descuento / 100) * 100) / 100 : lista;
+  };
+  const fotosDe = p => {
+    const fotos = Array.isArray(p?.imagenes) ? p.imagenes.filter(Boolean) : [];
+    if (fotos.length) return fotos;
+    return p?.imagen_url ? [p.imagen_url] : [];
+  };
+  const precioHtml = p => {
+    const descuento = descuentoDe(p);
+    const final = escapar(formatoMoneda(precioDe(p)));
+    if (!descuento) return `<strong class="precio-final">${final}</strong>`;
+    const antes = escapar(formatoMoneda(precioListaDe(p)));
+    return `<strong class="precio-final">${final}</strong><s class="precio-antes">${antes}</s><b class="descuento-etiqueta">-${descuento}%</b>`;
+  };
   const porId = id => productos.find(p => String(p.id) === String(id));
   const stockDe = p => Math.max(0, Number(p?.stock) || 0);
   const enStock = p => stockDe(p) > 0;
@@ -230,7 +248,7 @@
     abrir("notas", "Notas olfativas", `
       <div class="perfil-aroma" style="--tono:${escapar(p.tono || "127,21,10")}">${foto(p)}
         <div><p class="etiqueta">${escapar(p.familia)} · ${escapar(p.publico)}</p><h3>${escapar(p.nombre)}</h3>
-        <p class="detalle-min">${formato(p)} · ${formatoMoneda(precioDe(p))}</p>
+        <p class="detalle-min">${formato(p)} · ${precioHtml(p)}</p>
         <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span></div>
       </div>
       <div class="etapas" style="--tono:${escapar(p.tono || "127,21,10")}">
@@ -263,10 +281,14 @@
     $("#respaldo").innerHTML = imagenRespaldo(p);
     mostrarNotas(p);
     $$(".muestra").forEach((b, n) => b.setAttribute("aria-pressed", String(n === actual)));
+    const descuento = descuentoDe(p);
+    const bloqueDescuento = descuento > 0
+      ? `<span class="precio-secundario"><s class="precio-antes" data-precio-antes-portada>${formatoMoneda(precioListaDe(p))}</s><b class="descuento-etiqueta">-${descuento}%</b></span>`
+      : "";
     $("#texto-portada").innerHTML = `<p class="etiqueta">${escapar(p.tipo)}<i aria-hidden="true"></i>${escapar(p.publico)}</p>
       <h1 class="${String(p.nombre).length > 9 ? "largo" : ""}">${escapar(p.nombre)}</h1>
       <p class="descripcion">${escapar(p.frase)}</p>
-      <p class="precio"><strong data-precio-portada>${formatoMoneda(precioDe(p))}</strong><span>${Number(p.ml) || 0} ml</span></p>
+      <p class="precio"><strong data-precio-portada>${formatoMoneda(precioDe(p))}</strong>${bloqueDescuento}<span>${Number(p.ml) || 0} ml</span></p>
       <div class="opciones-compra">${selectorModo()}<span class="stock-info ${claseStock(p)}">${escapar(textoStock(p))}</span></div>`;
     seleccionarModelo(manual || estaIniciado);
     estaIniciado = true;
@@ -569,6 +591,7 @@
       <button type="button" class="preview" data-accion="ficha" data-id="${escapar(p.id)}" aria-label="Ver detalles de ${escapar(p.nombre)}">
         ${foto(p)}
         ${p.mas_vendido ? '<span class="etiqueta-vendido">Más vendido</span>' : ""}
+        ${descuentoDe(p) > 0 ? `<span class="descuento-sello" aria-hidden="true">-${descuentoDe(p)}%</span>` : ""}
       </button>
       ${favorito(p)}
       <div class="datos-tarjeta">
@@ -576,7 +599,7 @@
           <p class="marca-producto">${escapar(p.marca || "Elixir Parfum")}</p>
           <h3><button type="button" data-accion="ficha" data-id="${escapar(p.id)}">${escapar(p.nombre)}</button></h3>
           <p class="detalle-min">${formato(p)}</p>
-          <span class="valor-producto">${formatoMoneda(precioDe(p))}</span>
+          <span class="valor-producto">${precioHtml(p)}</span>
           <span class="stock-tarjeta ${claseStock(p)}">${escapar(textoStockCorto(p))}</span>
         </div>
         <button type="button" class="icono rapido" aria-label="${enStock(p) ? "Añadir a la bolsa " + escapar(p.nombre) : escapar(p.nombre) + " agotado"}" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>${icono("mas")}</button>
@@ -588,7 +611,10 @@
   function refrescarModo() {
     pintarModos();
     const p = destacados[actual];
-    if (p) $$("[data-precio-portada]").forEach(el => { el.textContent = formatoMoneda(precioDe(p)); });
+    if (p) {
+      $$("[data-precio-portada]").forEach(el => { el.textContent = formatoMoneda(precioDe(p)); });
+      $$("[data-precio-antes-portada]").forEach(el => { el.textContent = formatoMoneda(precioListaDe(p)); });
+    }
     listar(familiaActual);
     if (!panel.open) return;
     if (vista === "ficha" && fichaActual) {
@@ -619,6 +645,7 @@
   // 05 · Ventanas de producto, búsqueda, guía y selección local
   let vista = "", consulta = "", origen = "";
   let fichaActual = null, pedidoDirectoId = null, pedidoActual = null, pedidoAbierto = null;
+  let galeriaActual = { id: null, indice: 0 };
   function abrir(tipo, titulo, html) {
     vista = tipo;
     $("#titulo-panel").textContent = titulo;
@@ -634,6 +661,7 @@
   function cerrar() { panel.close(); }
   panel.addEventListener("close", () => {
     vista = ""; origen = ""; fichaActual = null; pedidoDirectoId = null; pedidoActual = null; pedidoAbierto = null;
+    galeriaActual = { id: null, indice: 0 };
     pausaVisual(); arrancar();
   });
   panel.addEventListener("click", e => {
@@ -709,13 +737,47 @@
       ${accionesPedido([[p.id, 1]])}
       <button type="button" class="boton secundario" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>Añadir a la bolsa y ajustar cantidad</button>`);
   }
+  function galeriaFichaHtml(p) {
+    const fotos = fotosDe(p);
+    if (!fotos.length) return `<div class="preview" style="--tono:${escapar(p.tono || "127,21,10")}">${foto(p)}</div>`;
+    const total = fotos.length;
+    const indice = galeriaActual.id === p.id ? ((galeriaActual.indice % total) + total) % total : 0;
+    const descuento = descuentoDe(p);
+    return `<div class="galeria-producto">
+      <div class="preview" style="--tono:${escapar(p.tono || "127,21,10")}">
+        <span class="foto-producto"><img data-galeria-principal src="${escapar(fotos[indice])}" alt="${escapar(p.nombre)} - foto ${indice + 1}" draggable="false"></span>
+        ${descuento > 0 ? `<span class="galeria-descuento">-${descuento}%</span>` : ""}
+        ${total > 1 ? `<button type="button" class="galeria-flecha galeria-flecha--anterior" data-accion="foto-anterior" aria-label="Foto anterior">‹</button>
+        <button type="button" class="galeria-flecha galeria-flecha--siguiente" data-accion="foto-siguiente" aria-label="Foto siguiente">›</button>
+        <span class="galeria-contador" data-galeria-contador aria-live="polite">${indice + 1} / ${total}</span>` : ""}
+      </div>
+      ${total > 1 ? `<div class="galeria-miniaturas" role="group" aria-label="Fotos de ${escapar(p.nombre)}">${fotos.map((url, i) => `<button type="button" class="galeria-mini" data-accion="foto" data-indice="${i}" aria-pressed="${i === indice}" aria-label="Ver foto ${i + 1} de ${total}"><img src="${escapar(url)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
+    </div>`;
+  }
+  function actualizarGaleria(p) {
+    const fotos = fotosDe(p);
+    if (!fotos.length) return;
+    const total = fotos.length;
+    const indice = ((galeriaActual.indice % total) + total) % total;
+    galeriaActual = { id: p.id, indice };
+    const principal = contenido.querySelector("[data-galeria-principal]");
+    if (principal) {
+      principal.src = fotos[indice];
+      principal.alt = `${p.nombre} - foto ${indice + 1}`;
+    }
+    contenido.querySelectorAll("[data-accion='foto']").forEach(boton => {
+      boton.setAttribute("aria-pressed", String(Number(boton.dataset.indice) === indice));
+    });
+    const contador = contenido.querySelector("[data-galeria-contador]");
+    if (contador) contador.textContent = `${indice + 1} / ${total}`;
+  }
   function fichaHtml(p, sugerencia, volver) {
     const hayStock = enStock(p);
-    return `<div class="preview" style="--tono:${escapar(p.tono || "127,21,10")}">${foto(p)}</div>
+    return `${galeriaFichaHtml(p)}
       <div class="fila ficha">
         <div>
           <p class="etiqueta">${sugerencia ? "Tu recomendación" : escapar([p.familia, p.publico, p.marca].filter(Boolean).join(" · "))}</p>
-          <p>${formato(p)} · ${formatoMoneda(precioDe(p))}</p>
+          <p class="ficha-precio-linea">${formato(p)} · ${precioHtml(p)}</p>
           <span class="stock-linea ${claseStock(p)}">${escapar(textoStock(p))}</span>
         </div>${favorito(p)}
       </div>
@@ -729,12 +791,13 @@
   function verFicha(p, sugerencia = false) {
     if (!p) return;
     if (vista !== "ficha") origen = vista;
+    if (galeriaActual.id !== p.id) galeriaActual = { id: p.id, indice: 0 };
     const volver = {buscar:"Volver a la búsqueda",favoritos:"Volver a favoritos",bolsa:"Volver a la bolsa",guia:"Repetir la guía"}[origen];
     fichaActual = { id: p.id, sugerencia, volver };
     abrir("ficha", p.nombre, fichaHtml(p, sugerencia, volver));
   }
   const linea = p => `<button type="button" class="seleccion" data-accion="ficha" data-id="${escapar(p.id)}">${foto(p)}
-      <span><span class="nombre">${escapar(p.nombre)}</span><span class="detalle-min">${formato(p)} · <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span></span><span class="precio-linea">${formatoMoneda(precioDe(p))}</span></span></button>`;
+      <span><span class="nombre">${escapar(p.nombre)}</span><span class="detalle-min">${formato(p)} · <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span></span><span class="precio-linea">${precioHtml(p)}</span></span></button>`;
   const resultados = lista => lista.map(p => `<div class="linea">${linea(p)}<div class="controles">${favorito(p)}
     <button type="button" class="icono rapido" aria-label="${enStock(p) ? "Añadir a la bolsa " + escapar(p.nombre) : escapar(p.nombre) + " agotado"}" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>${icono("mas")}</button></div></div>`).join("");
   function verFavoritos() {
@@ -786,7 +849,7 @@
       return `<div class="linea">
         <button type="button" class="icono" style="width:auto;height:auto" data-accion="ficha" data-id="${escapar(id)}" aria-label="Detalles de ${escapar(p.nombre)}">${foto(p)}</button>
         <div style="flex:1"><span class="nombre">${escapar(p.nombre)}</span>
-          <span class="detalle-min">${Number(p.ml) || 0} ml · ${formatoMoneda(precioDe(p))} c/u (${modoPrecio === "mayor" ? "Mayor" : "Detal"})</span>
+          <span class="detalle-min">${Number(p.ml) || 0} ml · ${formatoMoneda(precioDe(p))} c/u (${modoPrecio === "mayor" ? "Mayor" : "Detal"})${descuentoDe(p) > 0 ? ` · <b class="descuento-etiqueta">-${descuentoDe(p)}%</b>` : ""}</span>
           <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span>
           <div class="unidades">
             <button type="button" class="icono" id="menos-${escapar(id)}" data-accion="restar" data-id="${escapar(id)}" aria-label="Restar una unidad de ${escapar(p.nombre)}" ${n === 1 ? "disabled" : ""}>${icono("menos")}</button>
@@ -844,6 +907,28 @@
         pintarEntrega();
         actualizarPedidoDinamico();
         break;
+      case "foto": {
+        const pf = fichaActual ? porId(fichaActual.id) : null;
+        if (!pf) break;
+        const total = fotosDe(pf).length;
+        const elegida = Number(indice);
+        if (elegida >= 0 && elegida < total) {
+          galeriaActual = { id: pf.id, indice: elegida };
+          actualizarGaleria(pf);
+        }
+        break;
+      }
+      case "foto-anterior":
+      case "foto-siguiente": {
+        const pf = fichaActual ? porId(fichaActual.id) : null;
+        if (!pf) break;
+        const total = fotosDe(pf).length;
+        if (total < 2) break;
+        const base = galeriaActual.id === pf.id ? galeriaActual.indice : 0;
+        galeriaActual = { id: pf.id, indice: base + (accion === "foto-siguiente" ? 1 : -1) };
+        actualizarGaleria(pf);
+        break;
+      }
       case "notas": if (p) verNotas(p, Number(indice)); break;
       case "ficha": if (p) verFicha(p); break;
       case "menu": menu(); break;

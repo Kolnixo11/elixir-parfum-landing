@@ -17,7 +17,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/01-oud.webp",
       id: "oud", nombre: "Oud Royal", familia: "Amaderada", publico: "Unisex",
-      tipo: "Eau de Parfum", ml: 100, precio: 89, precioMayor: 65, stock: 12,
+      tipo: "Eau de Parfum", ml: 100, precio: 89, precioMayor: 65, descuento: 0, stock: 12,
       frase: "La rosa de Damasco se funde con la madera de oud sobre un fondo cálido de ámbar.",
       notas: ["Azafrán y pimienta rosa", "Rosa de Damasco", "Madera de oud y ámbar"],
       intensidad: "Intensa", momento: "Para una cena o una noche especial.",
@@ -39,7 +39,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/02-fleur.webp",
       id: "fleur", nombre: "Fleur de Soie", familia: "Floral", publico: "Mujer",
-      tipo: "Eau de Parfum", ml: 75, precio: 79, precioMayor: 59, stock: 8,
+      tipo: "Eau de Parfum", ml: 75, precio: 79, precioMayor: 59, descuento: 15, stock: 8,
       frase: "Un toque jugoso de lichi abre paso a la peonía y a un suave velo de almizcle blanco.",
       notas: ["Lichi y pera", "Peonía y rosa", "Algodón, almizcle blanco y cedro"],
       intensidad: "Suave", momento: "Para una mañana tranquila o una tarde al aire libre.",
@@ -59,7 +59,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/03-azur.webp",
       id: "azur", nombre: "Azur", familia: "Fresca", publico: "Hombre",
-      tipo: "Eau de Parfum", ml: 100, precio: 75, precioMayor: 56, stock: 15,
+      tipo: "Eau de Parfum", ml: 100, precio: 75, precioMayor: 56, descuento: 0, stock: 15,
       frase: "Bergamota y menta sobre un acorde marino que recuerda la brisa de la costa.",
       notas: ["Bergamota y lima", "Menta y acorde marino", "Vetiver y cedro"],
       intensidad: "Media", momento: "Para el día a día, especialmente cuando hace calor.",
@@ -79,7 +79,7 @@ const TIENDA = {
     {
       ambiente: "03-imagenes/05-ambientes/04-ambre.webp",
       id: "ambre", nombre: "Ambre Nuit", familia: "Dulce", publico: "Unisex",
-      tipo: "Eau de Parfum", ml: 100, precio: 95, precioMayor: 70, stock: 6,
+      tipo: "Eau de Parfum", ml: 100, precio: 95, precioMayor: 70, descuento: 0, stock: 6,
       frase: "La vainilla y el ámbar se mezclan con un toque de canela y madera de sándalo.",
       notas: ["Canela y mandarina", "Orquídea y vainilla", "Ámbar, vainilla y sándalo"],
       intensidad: "Intensa", momento: "Para tardes frescas y planes después del atardecer.",
@@ -168,10 +168,14 @@ const APIElixir = (() => {
       destacadas: [notaCorta(salida), notaCorta(corazon), notaCorta(fondo)],
       precio_detal: Number(p.precio_detal),
       precio_mayor: Number(p.precio_mayor),
+      descuento: Math.min(90, Math.max(0, Math.round(Number(p.descuento) || 0))),
       stock: Math.max(0, Number(p.stock) || 0),
       mas_vendido: Boolean(p.mas_vendido),
       activo: Boolean(p.activo),
       imagen_url: p.imagen_url || "",
+      imagenes: Array.isArray(p.imagenes)
+        ? p.imagenes.map((foto) => typeof foto === "string" ? foto : foto?.imagen_url).filter(Boolean)
+        : (p.imagen_url ? [p.imagen_url] : []),
       orden: Number(p.orden) || 0,
       updated_at: p.updated_at || ""
     };
@@ -190,9 +194,11 @@ const APIElixir = (() => {
       tipo: p.tipo || "Perfume",
       precio_detal: Number(p.precio),
       precio_mayor: Number(p.precioMayor ?? Math.round(p.precio * 0.8 * 100) / 100),
+      descuento: Math.min(90, Math.max(0, Math.round(Number(p.descuento) || 0))),
       stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 20,
       activo: true,
-      imagen_url: null
+      imagen_url: null,
+      imagenes: []
     };
   }
 

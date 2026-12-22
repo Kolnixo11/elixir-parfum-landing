@@ -670,3 +670,46 @@ dialog::backdrop{background:rgba(7,3,4,0.612);backdrop-filter:blur(4px);-webkit-
 @media (prefers-reduced-motion:reduce){
   .modo-precio button{transition:none}
 }
+
+/* 11 · Descuentos por perfume y galería de hasta 5 fotos */
+.precio-final{font-weight:inherit}
+.precio-antes{font-weight:400;font-style:normal;text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.72;margin-left:.42rem;font-size:.84em;letter-spacing:0;color:inherit;white-space:nowrap}
+.descuento-etiqueta{display:inline-flex;align-items:center;justify-content:center;margin-left:.38rem;padding:.12rem .45rem;border-radius:999px;background:linear-gradient(115deg,#f6ddb0,#e9bf82);color:#2a1808;font-size:.68rem;font-weight:700;line-height:1.35;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.presentacion .precio{flex-wrap:wrap;row-gap:.35rem}
+.precio .precio-secundario{display:inline-flex;align-items:center;gap:.28rem;font-size:.95rem;color:#d3c1b3;padding-left:.95rem;border-left:1px solid rgba(255,255,255,.25);line-height:1.25;white-space:nowrap}
+.precio .precio-secundario .precio-antes{font-size:1rem;color:#c8b6a8;margin-left:0}
+.precio .precio-secundario .descuento-etiqueta{margin-left:0}
+.valor-producto .precio-antes{display:inline;font-size:.78rem;color:#85766a;margin-left:.35rem}
+.valor-producto .descuento-etiqueta{font-size:.63rem;margin-left:.3rem;padding:.1rem .38rem}
+.precio-linea .precio-antes{font-size:.78rem;color:#7c6d61;margin-left:.35rem}
+.precio-linea .descuento-etiqueta{font-size:.63rem;margin-left:.3rem;padding:.1rem .36rem}
+#contenido .detalle-min .precio-antes{font-size:.8em;margin-left:.3rem;color:#8a7b70}
+#contenido .detalle-min .descuento-etiqueta{font-size:.62rem;margin-left:.28rem;padding:.08rem .34rem}
+.ficha-precio-linea{display:flex;align-items:center;flex-wrap:wrap;row-gap:.2rem}
+.ficha-precio-linea .precio-antes{font-size:.86em;color:#7f7065}
+.galeria-producto{display:flex;flex-direction:column;gap:.65rem}
+.galeria-producto .preview{width:100%}
+.galeria-producto .foto-producto img{filter:drop-shadow(0 9px 12px rgba(40,14,5,.2))}
+.galeria-flecha{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(252,250,246,.92);border:1px solid rgba(32,27,24,.16);color:#2c211a;font:400 1.75rem/1 var(--serif);display:grid;place-items:center;padding-bottom:3px;box-shadow:0 4px 14px rgba(0,0,0,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.galeria-flecha:hover{background:#fff}
+.galeria-flecha--anterior{left:.65rem}
+.galeria-flecha--siguiente{right:.65rem}
+.galeria-contador{position:absolute;right:.75rem;bottom:.7rem;z-index:2;padding:.26rem .62rem;border-radius:999px;background:rgba(32,27,24,.72);color:#fff8ef;font-size:.74rem;line-height:1.35;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.galeria-descuento{position:absolute;left:.7rem;top:.7rem;z-index:2;padding:.25rem .6rem;border-radius:999px;background:linear-gradient(115deg,#f6ddb0,#e9bf82);color:#2a1808;font-size:.72rem;font-weight:700;line-height:1.35;letter-spacing:.03em}
+.galeria-miniaturas{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.15rem;scrollbar-width:none}
+.galeria-miniaturas::-webkit-scrollbar{display:none}
+.galeria-mini{flex:0 0 auto;width:62px;height:62px;padding:4px;display:grid;place-items:center;overflow:hidden;border-radius:10px;border:1px solid #d9cec4;background:radial-gradient(ellipse at 50% 35%,#fff,transparent 70%),rgba(32,27,24,.04)}
+.galeria-mini img{max-width:100%;max-height:100%;object-fit:contain}
+.galeria-mini[aria-pressed=true]{border-color:#8a5c28;box-shadow:0 0 0 2px rgba(214,168,95,.3)}
+.catalogo .preview .descuento-sello{position:absolute;right:.65rem;bottom:.65rem;z-index:2;padding:.3rem .62rem;border-radius:999px;background:linear-gradient(115deg,#f6ddb0,#e9bf82);color:#2a1808;font-size:.72rem;font-weight:700;line-height:1.35;letter-spacing:.03em;box-shadow:0 4px 12px rgba(80,45,10,.18)}
+@media (max-width:760px), (max-aspect-ratio:4/5) and (max-width:1050px){
+  .presentacion .precio{gap:.5rem .75rem}
+  .precio .precio-secundario{padding-left:.75rem;font-size:.9rem}
+  .precio .precio-secundario .precio-antes{font-size:.94rem}
+}
+@media (max-width:389px){
+  .catalogo .preview .descuento-sello{right:.45rem;bottom:.45rem;padding:.26rem .5rem;font-size:.66rem}
+  .galeria-mini{width:54px;height:54px}
+  .valor-producto .precio-antes{display:block;margin-left:0;margin-top:.05rem}
+  .precio-linea .precio-antes{display:block;margin-left:0}
+}
