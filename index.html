@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0d0808">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Elixir Parfum — Colección de perfumes</title>
+  <meta name="description" content="Explora las fragancias de Elixir Parfum. Descubre las notas de cada perfume y guarda tus favoritos. Tienda de demostración.">
+  <link rel="icon" href="03-imagenes/04-marca/01-icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="01-estilos/01-principal.css">
+  <script defer src="02-scripts/01-catalogo.js"></script>
+  <script defer src="02-scripts/03-pedidos.js"></script>
+  <script defer src="02-scripts/04-frascos-3d.js"></script>
+  <script defer src="02-scripts/05-bruma.js"></script>
+  <script defer src="02-scripts/07-orbita.js"></script>
+  <script defer src="02-scripts/02-interfaz.js"></script>
+</head>
+<body>
+  <svg class="simbolos" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="whatsapp" viewBox="0 0 24 24">
+      <path d="M4.1 17.1 2.7 22l5-1.35a9.6 9.6 0 1 0-3.6-3.55Z"/>
+      <path fill="currentColor" stroke="none" d="M8.1 6.7c.25-.2.57-.23 1.07-.2.29.02.5.1.62.43l1.03 2.46c.17.39-.27.85-.81 1.45-.2.19-.2.4-.04.68.84 1.47 2.01 2.45 3.46 3.07.3.14.55.1.72-.1l.99-1.25c.18-.25.43-.25.77-.1l2.15 1.05c.33.15.48.26.43.73-.17 1.35-1.48 2.45-3 2.34-1.76-.16-4.23-1.25-6.48-3.71-2.43-2.6-3.07-5.14-.91-6.85Z"/>
+    </symbol>
+    <symbol id="giro" viewBox="0 0 28 24">
+      <path d="M9 9C5 9.5 2 11.2 2 14s5 5 12 5 12-2.2 12-5-3-4.5-7-5"/>
+      <path d="m10 4 4-2 4 2v8l-4 2-4-2zM10 4l4 2 4-2m-4 2v8"/>
+    </symbol>
+    <symbol id="bolsa" viewBox="0 0 24 24"><path d="M5.3 7.5h13.4a1 1 0 0 1 1 .9l1 11.1a1.6 1.6 0 0 1-1.6 1.8H4.9a1.6 1.6 0 0 1-1.6-1.8l1-11.1a1 1 0 0 1 1-.9Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></symbol>
+    <symbol id="corazon" viewBox="0 0 24 24"><path d="M12 21 3.7 12.9C-1.5 7.5 6.1-.9 12 5.7 17.9-.9 25.5 7.5 20.3 12.9Z"/></symbol>
+    <symbol id="buscar" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.7"/><path d="m16.5 16.5 4.9 4.9"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 15.5h16"/></symbol>
+    <symbol id="cerrar" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="mas" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="menos" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="pausa" viewBox="0 0 24 24"><path d="M8.5 5.5v13m7-13v13" stroke-width="3"/></symbol>
+    <symbol id="reproducir" viewBox="0 0 24 24"><path d="M7.5 5v14l11-7Z" fill="currentColor"/></symbol>
+    <symbol id="raton" viewBox="0 0 18 28"><rect x="1" y="1" width="16" height="26" rx="8"/><path d="M9 7v4"/></symbol>
+    <symbol id="papelera" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4V3H4v13h1"/></symbol>
+    <symbol id="sonido" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="silencio" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="m16 9.5 5 5m0-5-5 5"/></symbol>
+  </svg>
+  <a class="saltar" href="#catalogo">Saltar al catálogo</a>
+  <header class="cabecera" id="cabecera">
+    <nav aria-label="Principal" class="enlaces">
+      <a href="#inicio" aria-current="location">Inicio</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#esencia">Nuestra esencia</a>
+    </nav>
+    <div class="movil">
+      <button class="icono" data-accion="menu" aria-label="Abrir menú"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+      <button class="icono" data-accion="buscar" aria-label="Buscar perfumes"><svg aria-hidden="true"><use href="#buscar"/></svg></button>
+    </div>
+    <a href="#inicio" aria-label="Elixir Parfum, inicio" class="marca"><img src="03-imagenes/04-marca/02-elixir-parfum.webp" width="480" height="480" alt="Elixir Parfum"></a>
+    <div class="utilidades">
+      <button class="icono boton-musica" id="musica" data-accion="musica" aria-pressed="false" aria-label="Activar música de fondo" title="Activar música de fondo" hidden><svg aria-hidden="true"><use href="#silencio"/></svg></button>
+      <button class="icono solo-pc" data-accion="buscar" aria-label="Buscar perfumes"><svg aria-hidden="true"><use href="#buscar"/></svg></button>
+      <button class="icono" data-accion="favoritos" aria-label="Ver favoritos"><svg aria-hidden="true"><use href="#corazon"/></svg><span id="hay-favoritos" hidden></span></button>
+      <button class="icono" data-accion="bolsa" id="mi-bolsa" aria-label="Abrir bolsa"><svg aria-hidden="true"><use href="#bolsa"/></svg><span id="total">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Portada con selección manual, reproducción y gesto horizontal en pantalla táctil. -->
+    <section id="inicio" class="portada" aria-label="Perfumes destacados" aria-roledescription="carrusel">
+      <div class="ambiente" aria-hidden="true"></div>
+      <div class="escena" id="escena" aria-hidden="true"></div>
+      <div id="respaldo" aria-hidden="true"></div>
+      <div id="modelo" hidden>
+        <canvas id="vidrio" aria-hidden="true"></canvas>
+        <div class="zona-giro" id="gesto" title="Arrastra para girar el frasco" aria-hidden="true"></div>
+      </div>
+      <canvas id="polvo" aria-hidden="true"></canvas>
+      <div id="notas" role="group" aria-label="Notas olfativas"></div>
+      <button id="girar" class="girar" title="Girar el frasco una vuelta" hidden>
+        <svg aria-hidden="true"><use href="#giro"/></svg><span>Girar 360°</span>
+      </button>
+      <div class="presentacion">
+        <div id="texto-portada"></div>
+        <div class="acciones">
+          <button class="boton dorado" data-accion="agregar" id="agregar"><svg aria-hidden="true"><use href="#bolsa"/></svg>Añadir a la bolsa</button>
+          <button class="icono circulo acceso-wa" data-accion="directo" id="directo" title="Pedir por WhatsApp" aria-label="Pedir por WhatsApp"><svg aria-hidden="true"><use href="#whatsapp"/></svg></button>
+          <button class="enlace" data-accion="ficha" id="detalles">Ver detalles</button>
+        </div>
+      </div>
+      <div id="miniaturas" role="group" aria-label="Elegir fragancia"></div>
+      <div class="control">
+        <button class="icono circulo" id="reproduccion" aria-label="Pausar carrusel"></button>
+        <span id="pagina">01</span>
+        <div class="progreso"><span></span></div>
+        <span id="paginas"></span>
+      </div>
+      <a class="bajar" href="#catalogo"><svg aria-hidden="true"><use href="#raton"/></svg>Explorar catálogo</a>
+      <noscript>Activa JavaScript para recorrer la colección y probar la bolsa.</noscript>
+    </section>
+
+    <section class="catalogo" id="catalogo" aria-labelledby="titulo-catalogo">
+      <div class="limite">
+        <div class="fila-catalogo">
+          <h2 id="titulo-catalogo">Catálogo</h2>
+          <div id="filtros" role="group" aria-label="Filtrar por familia olfativa"></div>
+        </div>
+        <p class="solo-lector" role="status" id="coincidencias"></p>
+        <div id="productos"></div>
+      </div>
+    </section>
+
+    <section id="esencia" class="esencia" aria-labelledby="titulo-esencia">
+      <img src="03-imagenes/03-esencia/01-bruma.webp" alt="" loading="lazy" decoding="async" width="2172" height="724">
+      <div class="limite">
+        <p class="etiqueta">Nuestra esencia</p>
+        <h2 id="titulo-esencia">Una fragancia,<br>tres momentos.</h2>
+        <p>El primer aroma que percibes es la salida. Después aparece el corazón del perfume. Las notas de fondo son las que se quedan en tu piel.</p>
+        <button class="boton" data-accion="guia">Encuentra tu fragancia</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="#inicio" class="marca" aria-label="Elixir Parfum, volver al inicio"><img src="03-imagenes/04-marca/02-elixir-parfum.webp" width="480" height="480" decoding="async" alt="Elixir Parfum"></a>
+    <small>Colección de muestra · Precios en USD · Pedidos por WhatsApp</small>
+    <a href="#inicio">Volver al inicio</a>
+  </footer>
+  <dialog id="panel" aria-labelledby="titulo-panel">
+    <div class="panel-interior">
+      <header><h2 id="titulo-panel" tabindex="-1"></h2><button type="button" class="icono" aria-label="Cerrar" data-accion="cerrar"><svg aria-hidden="true"><use href="#cerrar"/></svg></button></header>
+      <div id="contenido"></div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+  <div id="aviso" role="status" class="solo-lector"></div>
+</body>
+</html>
