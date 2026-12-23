@@ -1,109 +1,23 @@
-// Edita aquí las fragancias. Mantén cada id único y estable para conservar la bolsa.
-// Los precios de muestra se expresan en dólares. Las imágenes son rutas desde index.html.
-// Cada producto define `filtroNotas` y `composicionNotas` (coordenadas relativas al frasco,
-// inspiradas en la composición flotante con profundidad de campo de ELIXIR-PARFUM-web).
+// Puente de la tienda V9:
+// - En HTTP normal (servidor Express) consulta la API real: /api/perfumes y /api/configuracion.
+// - En la exportación estática de pruebas (window.ELIXIR_MODO_ESTATICO) lee los recursos
+//   publicados en datos/catalogo.json y datos/tienda.json, sin llamar a /api.
+// - Solo la demo abierta como archivo (file://) o el HTML portátil usan los datos locales de muestra.
+const TIENDA_DEMO_LOCAL = typeof TIENDA_DEMO !== "undefined" && TIENDA_DEMO && typeof TIENDA_DEMO === "object" ? TIENDA_DEMO : null;
 const TIENDA = {
   moneda: "USD",
-  whatsapp: "+584220232302", // Número de la tienda con prefijo internacional
-  segundosPorPortada: 10.8,
+  whatsapp: TIENDA_DEMO_LOCAL && typeof TIENDA_DEMO_LOCAL.whatsapp === "string" ? TIENDA_DEMO_LOCAL.whatsapp : "",
   segundosPorVuelta: 10.8,
   segundosDeBruma: 2.15,
   // Audio opcional de fondo (reemplaza el archivo o deja "" para desactivar)
   musica: "05-audio/01-musica.m4a",
   volumenMusica: 0.32,
-  // Cada fila de la imagen tiene tres columnas. Las columnas siguen el orden de las notas.
-  imagenNotas: "03-imagenes/01-notas/01-notas.webp",
-  productos: [
-    {
-      ambiente: "03-imagenes/05-ambientes/01-oud.webp",
-      id: "oud", nombre: "Oud Royal", familia: "Amaderada", publico: "Unisex",
-      tipo: "Eau de Parfum", ml: 100, precio: 89, precioMayor: 65, descuento: 0, stock: 12,
-      frase: "La rosa de Damasco se funde con la madera de oud sobre un fondo cálido de ámbar.",
-      notas: ["Azafrán y pimienta rosa", "Rosa de Damasco", "Madera de oud y ámbar"],
-      intensidad: "Intensa", momento: "Para una cena o una noche especial.",
-      filaNotas: 0, destacadas: ["Azafrán", "Rosa de Damasco", "Oud"],
-      frasco: "03-imagenes/02-frascos/01-elixir.webp", posicion: 14.49,
-      tono: "127, 21, 10", luz: "242, 152, 75",
-      filtroNotas: "brightness(0.94) contrast(1.08) saturate(1.10) sepia(0.08) drop-shadow(0 22px 28px rgba(20, 5, 2, 0.62))",
-      composicionNotas: [
-        // 4 notas nítidas enmarcando el frasco (2 al frente, 2 detrás)
-        { nota: 1, capa: "front", x: -0.19, y:  0.145, tam: 0.165, rot: -14, depth: 1.15, blur: "none", driftX: -24, driftY:  26, enterRot: -22 },
-        { nota: 2, capa: "front", x:  0.195, y: -0.135, tam: 0.160, rot:  16, depth: 1.25, blur: "none", driftX:  28, driftY: -24, enterRot:  26, brillo: 1.22 },
-        { nota: 0, capa: "back",  x: -0.17, y: -0.205, tam: 0.155, rot: -16, depth: 0.78, blur: "none", driftX: -18, driftY: -32, enterRot: -24 },
-        { nota: 0, capa: "back",  x:  0.205, y:  0.185, tam: 0.150, rot:  18, depth: 0.85, blur: "none", driftX:  22, driftY:  30, enterRot:  20, flip: true },
-        // 2 elementos en primer plano desenfocados (bokeh) en las esquinas inferiores
-        { nota: 1, capa: "front", x: -0.37, y:  0.39,  tam: 0.195, rot: -26, depth: 1.65, blur: "deep", driftX: -42, driftY:  40, enterRot: -36 },
-        { nota: 2, capa: "front", x:  0.39, y:  0.37,  tam: 0.175, rot:  24, depth: 1.55, blur: "soft", driftX:  38, driftY:  42, enterRot:  34, brillo: 1.12 }
-      ]
-    },
-    {
-      ambiente: "03-imagenes/05-ambientes/02-fleur.webp",
-      id: "fleur", nombre: "Fleur de Soie", familia: "Floral", publico: "Mujer",
-      tipo: "Eau de Parfum", ml: 75, precio: 79, precioMayor: 59, descuento: 15, stock: 8,
-      frase: "Un toque jugoso de lichi abre paso a la peonía y a un suave velo de almizcle blanco.",
-      notas: ["Lichi y pera", "Peonía y rosa", "Algodón, almizcle blanco y cedro"],
-      intensidad: "Suave", momento: "Para una mañana tranquila o una tarde al aire libre.",
-      filaNotas: 1, destacadas: ["Lichi", "Peonía", "Algodón"],
-      frasco: "03-imagenes/02-frascos/01-elixir.webp", posicion: 37.9,
-      tono: "141, 45, 72", luz: "255, 171, 177",
-      filtroNotas: "brightness(0.95) contrast(1.06) saturate(1.08) drop-shadow(0 22px 28px rgba(32, 6, 18, 0.54))",
-      composicionNotas: [
-        { nota: 0, capa: "front", x: -0.205, y:  0.14,  tam: 0.158, rot: -12, depth: 1.15, blur: "none", driftX: -24, driftY:  24, enterRot: -22 },
-        { nota: 2, capa: "back",  x: -0.18,  y: -0.20,  tam: 0.165, rot: -18, depth: 0.78, blur: "none", driftX: -18, driftY: -34, enterRot: -26 },
-        { nota: 1, capa: "front", x:  0.215, y: -0.125, tam: 0.168, rot:  16, depth: 1.25, blur: "none", driftX:  26, driftY: -24, enterRot:  26 },
-        { nota: 0, capa: "back",  x:  0.215, y:  0.180, tam: 0.148, rot:  14, depth: 0.85, blur: "none", driftX:  24, driftY:  28, enterRot:  22, flip: true },
-        { nota: 1, capa: "front", x: -0.37,  y:  0.39,  tam: 0.205, rot: -24, depth: 1.65, blur: "deep", driftX: -40, driftY:  42, enterRot: -38 },
-        { nota: 2, capa: "front", x:  0.39,  y:  0.37,  tam: 0.180, rot:  22, depth: 1.50, blur: "soft", driftX:  38, driftY:  42, enterRot:  32 }
-      ]
-    },
-    {
-      ambiente: "03-imagenes/05-ambientes/03-azur.webp",
-      id: "azur", nombre: "Azur", familia: "Fresca", publico: "Hombre",
-      tipo: "Eau de Parfum", ml: 100, precio: 75, precioMayor: 56, descuento: 0, stock: 15,
-      frase: "Bergamota y menta sobre un acorde marino que recuerda la brisa de la costa.",
-      notas: ["Bergamota y lima", "Menta y acorde marino", "Vetiver y cedro"],
-      intensidad: "Media", momento: "Para el día a día, especialmente cuando hace calor.",
-      filaNotas: 2, destacadas: ["Bergamota", "Menta", "Vetiver"],
-      frasco: "03-imagenes/02-frascos/01-elixir.webp", posicion: 61.14,
-      tono: "0, 89, 105", luz: "101, 211, 232",
-      filtroNotas: "brightness(0.94) contrast(1.07) saturate(1.09) drop-shadow(0 22px 28px rgba(2, 18, 24, 0.58))",
-      composicionNotas: [
-        { nota: 0, capa: "front", x: -0.175, y:  0.145, tam: 0.158, rot: -14, depth: 1.15, blur: "none", driftX: -24, driftY:  26, enterRot: -20 },
-        { nota: 1, capa: "back",  x: -0.165, y: -0.195, tam: 0.162, rot: -18, depth: 0.80, blur: "none", driftX: -20, driftY: -34, enterRot: -26 },
-        { nota: 2, capa: "front", x:  0.185, y: -0.135, tam: 0.160, rot:  18, depth: 1.25, blur: "none", driftX:  26, driftY: -26, enterRot:  28 },
-        { nota: 1, capa: "back",  x:  0.195, y:  0.185, tam: 0.152, rot:  16, depth: 0.85, blur: "none", driftX:  24, driftY:  28, enterRot:  24, flip: true },
-        { nota: 0, capa: "front", x: -0.37,  y:  0.39,  tam: 0.195, rot: -26, depth: 1.65, blur: "deep", driftX: -40, driftY:  42, enterRot: -40 },
-        { nota: 1, capa: "front", x:  0.39,  y:  0.37,  tam: 0.178, rot:  24, depth: 1.55, blur: "soft", driftX:  38, driftY:  42, enterRot:  36, flip: true }
-      ]
-    },
-    {
-      ambiente: "03-imagenes/05-ambientes/04-ambre.webp",
-      id: "ambre", nombre: "Ambre Nuit", familia: "Dulce", publico: "Unisex",
-      tipo: "Eau de Parfum", ml: 100, precio: 95, precioMayor: 70, descuento: 0, stock: 6,
-      frase: "La vainilla y el ámbar se mezclan con un toque de canela y madera de sándalo.",
-      notas: ["Canela y mandarina", "Orquídea y vainilla", "Ámbar, vainilla y sándalo"],
-      intensidad: "Intensa", momento: "Para tardes frescas y planes después del atardecer.",
-      filaNotas: 3, destacadas: ["Canela", "Orquídea", "Vainilla"],
-      frasco: "03-imagenes/02-frascos/01-elixir.webp", posicion: 84.44,
-      tono: "122, 57, 6", luz: "255, 181, 74",
-      filtroNotas: "brightness(0.93) contrast(1.08) saturate(1.11) sepia(0.10) drop-shadow(0 22px 28px rgba(24, 9, 2, 0.58))",
-      composicionNotas: [
-        { nota: 0, capa: "front", x: -0.195, y:  0.15,  tam: 0.160, rot: -12, depth: 1.15, blur: "none", driftX: -24, driftY:  26, enterRot: -22 },
-        { nota: 1, capa: "back",  x: -0.175, y: -0.20,  tam: 0.162, rot: -16, depth: 0.78, blur: "none", driftX: -18, driftY: -34, enterRot: -26 },
-        { nota: 2, capa: "front", x:  0.20,  y: -0.13,  tam: 0.165, rot:  14, depth: 1.25, blur: "none", driftX:  26, driftY: -24, enterRot:  26 },
-        { nota: 0, capa: "back",  x:  0.210, y:  0.185, tam: 0.148, rot:  22, depth: 0.85, blur: "none", driftX:  22, driftY:  30, enterRot:  24, flip: true },
-        { nota: 2, capa: "front", x: -0.37,  y:  0.39,  tam: 0.200, rot: -26, depth: 1.65, blur: "deep", driftX: -40, driftY:  42, enterRot: -38 },
-        { nota: 1, capa: "front", x:  0.39,  y:  0.37,  tam: 0.175, rot:  22, depth: 1.55, blur: "soft", driftX:  38, driftY:  42, enterRot:  34 }
-      ]
-    }
-  ]
+  productos: TIENDA_DEMO_LOCAL && Array.isArray(TIENDA_DEMO_LOCAL.productos) ? TIENDA_DEMO_LOCAL.productos : []
 };
 
-/* Puente entre la API real (/api/perfumes) y la landing.
-   Si la API no responde (por ejemplo en la copia estática de pruebas),
-   se usa TIENDA.productos como catálogo local de respaldo. */
+/* Puente entre la API real (/api/perfumes), la exportación estática y la demo local. */
 const APIElixir = (() => {
-  const ESTILOS = Object.fromEntries(TIENDA.productos.map(p => [p.id, p]));
+  const ESTILOS = typeof ELIXIR_ESTILOS !== "undefined" ? ELIXIR_ESTILOS : {};
   const PRESET_POR_NOMBRE = {
     "oud royal": "oud",
     "fleur de soie": "fleur",
@@ -124,67 +38,76 @@ const APIElixir = (() => {
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-  const notaCorta = (texto) => {
-    const valor = String(texto ?? "").trim();
-    if (!valor) return "Nota";
-    return valor.split(/\s*(?:,|;|\/|\by\b)\s*/i)[0].trim() || "Nota";
-  };
-
   const estiloDe = (familia, categoria, nombre) => {
     const claveNombre = PRESET_POR_NOMBRE[normalizarTexto(nombre)] || null;
     const clave = claveNombre || ESTILO_POR_FAMILIA[familia] || (categoria === "Damas" ? "fleur" : "azur");
-    return { clave: claveNombre, estilo: ESTILOS[clave] || ESTILOS.oud };
+    return { clave: claveNombre, estilo: ESTILOS[clave] || ESTILOS.oud || {} };
   };
 
+  // El panel ordena las fotos por orden e id. La primera es la portada.
+  function fotosDe(p) {
+    const originales = Array.isArray(p.imagenes) ? p.imagenes : [];
+    const urls = originales.map((foto,i) => ({
+      src: typeof foto === "string" ? foto : foto?.imagen_url,
+      orden: Number.isFinite(Number(foto?.orden)) ? Number(foto.orden) : i
+    })).sort((a,b)=>a.orden-b.orden).map(f=>f.src);
+    const validas = urls.filter(x=>typeof x==="string" && x.trim()).map(x=>x.trim());
+    if (!validas.length && typeof p.imagen_url === "string" && p.imagen_url.trim()) validas.push(p.imagen_url.trim());
+    return [...new Set(validas)].slice(0,5);
+  }
   function deApi(p) {
+    const imagenes = fotosDe(p);
     const { clave, estilo } = estiloDe(p.familia, p.categoria, p.nombre);
-    const salida = String(p.notas_salida || "").trim();
-    const corazon = String(p.notas_corazon || "").trim();
-    const fondo = String(p.notas_fondo || "").trim();
     return {
-      // Estilo visual (fondos, notas ilustradas y visor 3D) asociado a la familia o al preset.
-      ambiente: estilo.ambiente,
-      filaNotas: estilo.filaNotas,
-      tono: estilo.tono,
-      luz: estilo.luz,
-      filtroNotas: estilo.filtroNotas,
-      composicionNotas: estilo.composicionNotas,
-      frasco: estilo.frasco,
-      posicion: estilo.posicion,
+      ...estilo,
       id: String(p.id),
       apiId: p.id,
       fuente: "api",
-      visual3d: clave,
+      portada: p.descripcion || "",
+      intensidad: p.intensidad || "",
+      momento: p.momento || "",
+      // Solo las fotos iniciales corresponden a los modelos 3D de muestra.
+      visual3d: clave && imagenes[0]?.split("/").pop() === ("seed-" + normalizarTexto(p.nombre).replaceAll(" ","-") + ".webp") ? clave : null,
       nombre: p.nombre,
       marca: p.marca || "Elixir Parfum",
       categoria: p.categoria,
       publico: p.categoria,
       familia: p.familia || "Otras",
-      tipo: "Perfume",
+      tipo: p.tipo || "Perfume",
       ml: Number(p.ml),
       descripcion: p.descripcion || "",
-      frase: p.descripcion || "Una fragancia de Elixir Parfum.",
-      notas: [salida || "Por definir", corazon || "Por definir", fondo || "Por definir"],
-      destacadas: [notaCorta(salida), notaCorta(corazon), notaCorta(fondo)],
+      frase: p.descripcion || "",
+      ...NotasElixir.preparar(p),
       precio_detal: Number(p.precio_detal),
       precio_mayor: Number(p.precio_mayor),
-      descuento: Math.min(90, Math.max(0, Math.round(Number(p.descuento) || 0))),
       stock: Math.max(0, Number(p.stock) || 0),
       mas_vendido: Boolean(p.mas_vendido),
-      activo: Boolean(p.activo),
-      imagen_url: p.imagen_url || "",
-      imagenes: Array.isArray(p.imagenes)
-        ? p.imagenes.map((foto) => typeof foto === "string" ? foto : foto?.imagen_url).filter(Boolean)
-        : (p.imagen_url ? [p.imagen_url] : []),
+      activo: p.activo === undefined ? true : Boolean(p.activo),
+      descuento: Math.min(90,Math.max(0,Math.round(Number(p.descuento)||0))),
+      imagen_url: imagenes[0] || "",
+      imagenes,
       orden: Number(p.orden) || 0,
       updated_at: p.updated_at || ""
     };
   }
 
+  // Solo para la demo sin servidor. Se sustituye el conjunto al recibir fotos reales.
+  const muestras = TIENDA_DEMO_LOCAL && TIENDA_DEMO_LOCAL.galeriaDemo && typeof TIENDA_DEMO_LOCAL.galeriaDemo === "object"
+    ? TIENDA_DEMO_LOCAL.galeriaDemo
+    : {};
   function deLocal(p) {
+    const estilo = ESTILOS[p.id] || ESTILOS.oud || {};
+    const base = { ...estilo, ...p };
+    const imagenes = fotosDe(base);
+    const ejemplo = !imagenes.length && muestras[p.id];
+    if (ejemplo) {
+      const [principal,...notas] = muestras[p.id];
+      imagenes.push(principal,principal,...notas);
+    }
     const categoria = p.publico === "Mujer" ? "Damas" : p.publico === "Hombre" ? "Caballeros" : "Unisex";
     return {
-      ...p,
+      ...base,
+      ...NotasElixir.preparar(base),
       id: String(p.id),
       fuente: "local",
       visual3d: p.id,
@@ -194,15 +117,45 @@ const APIElixir = (() => {
       tipo: p.tipo || "Perfume",
       precio_detal: Number(p.precio),
       precio_mayor: Number(p.precioMayor ?? Math.round(p.precio * 0.8 * 100) / 100),
-      descuento: Math.min(90, Math.max(0, Math.round(Number(p.descuento) || 0))),
       stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 20,
       activo: true,
-      imagen_url: null,
-      imagenes: []
+      imagenes,
+      ambienteGaleria: Boolean(ejemplo),
+      imagen_url: ejemplo ? null : imagenes[0] || null
     };
   }
 
+  // Modo estático explícito: solo se activa si el paquete de pruebas incluye
+  // 00-modo-estatico.js. Nunca se deduce por dominio ni por protocolo file://.
+  const MODO_ESTATICO = (() => {
+    const config = typeof window !== "undefined" ? window.ELIXIR_MODO_ESTATICO : null;
+    if (!config || typeof config !== "object") return null;
+    if (typeof config.catalogo !== "string" || typeof config.tienda !== "string") return null;
+    const recursoLocal = (ruta) => /^datos\/[A-Za-z0-9._/-]+(?:\?[A-Za-z0-9._=&-]+)?$/.test(ruta) && !ruta.includes("..");
+    if (!recursoLocal(config.catalogo) || !recursoLocal(config.tienda)) return null;
+    return Object.freeze({ catalogo: config.catalogo, tienda: config.tienda });
+  })();
+
+  async function leerJsonEstatico(ruta) {
+    const respuesta = await fetch(ruta, {
+      cache: "no-store",
+      headers: { Accept: "application/json" }
+    });
+    if (!respuesta.ok) throw new Error("Recurso estático no disponible");
+    return respuesta.json();
+  }
+
   async function cargarCatalogo() {
+    if (MODO_ESTATICO) {
+      try {
+        const datos = await leerJsonEstatico(MODO_ESTATICO.catalogo);
+        if (!Array.isArray(datos)) throw new Error("Catálogo estático inválido");
+        return { fuente: "estatico", productos: datos.map(deApi) };
+      } catch (error) {
+        return { fuente: "error", productos: [], error };
+      }
+    }
+    if (location.protocol === "file:") return { fuente: "local", productos: TIENDA.productos.map(deLocal) };
     try {
       const control = new AbortController();
       const limite = setTimeout(() => control.abort(), 4500);
@@ -222,9 +175,30 @@ const APIElixir = (() => {
       if (!Array.isArray(datos)) throw new Error("Respuesta de API inválida");
       return { fuente: "api", productos: datos.map(deApi) };
     } catch (error) {
-      return { fuente: "local", productos: TIENDA.productos.map(deLocal), error };
+      if (ESTILOS.oud?.frasco?.startsWith("data:")) return {fuente:"local", productos:TIENDA.productos.map(deLocal)};
+      return { fuente:"error", productos:[], error };
     }
   }
 
-  return { cargarCatalogo, ESTILOS };
+  async function leerWhatsapp() {
+    if (MODO_ESTATICO) {
+      try {
+        const { whatsapp } = await leerJsonEstatico(MODO_ESTATICO.tienda);
+        return typeof whatsapp === "string" && /^\+?[1-9]\d{7,14}$/.test(whatsapp) ? whatsapp : "";
+      } catch { return ""; }
+    }
+    if (location.protocol === "file:") return TIENDA.whatsapp;
+    const control = new AbortController();
+    const limite = setTimeout(() => control.abort(), 3200);
+    try {
+      const r = await fetch("/api/configuracion", {
+        cache:"no-store", signal:control.signal, headers:{Accept:"application/json"}
+      });
+      if (!r.ok) return "";
+      const { whatsapp } = await r.json();
+      return typeof whatsapp === "string" && /^\+?[1-9]\d{7,14}$/.test(whatsapp) ? whatsapp : "";
+    } catch { return ""; }
+    finally { clearTimeout(limite); }
+  }
+  return { cargarCatalogo, leerWhatsapp, deApi, ESTILOS, esEstatico: Boolean(MODO_ESTATICO) };
 })();

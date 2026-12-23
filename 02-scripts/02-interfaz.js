@@ -1,10 +1,10 @@
 // La tienda funciona con archivos locales y consume /api/perfumes cuando el backend está disponible.
-// Si la API no responde (copia estática de pruebas), usa el catálogo local de 01-catalogo.js.
+// Separa los ejemplos de la demo de los productos reales de la API.
 (() => {
   "use strict";
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
-  const { moneda, segundosPorPortada, musica, volumenMusica } = TIENDA;
+  const { moneda, musica, volumenMusica } = TIENDA;
 
   // Catálogo activo (todos los productos) y selección del hero (primeros 4 según `orden`).
   let productos = [];
@@ -24,60 +24,38 @@
   const panel = $("#panel"), contenido = $("#contenido"), portada = $("#inicio");
   const acciones = $(".acciones");
   const grupoNotas = $("#notas");
-  const reloj = $(".progreso span");
-  const girar = $("#girar"), gesto = $("#gesto"), modelo = $("#modelo");
+  const gesto = $("#gesto"), modelo = $("#modelo");
   const lienzo = $("#polvo"), vidrio = $("#vidrio"), escena = $("#escena");
 
-  const dinero = new Intl.NumberFormat("es-VE", {
-    style: "currency", currency: moneda, currencyDisplay: "narrowSymbol", minimumFractionDigits: 2
-  });
-  const formatoMoneda = valor => dinero.format(Number(valor) || 0);
-  const descuentoDe = p => Math.min(90, Math.max(0, Math.round(Number(p?.descuento) || 0)));
-  const precioListaDe = (p, modo = modoPrecio) => modo === "mayor"
-    ? Number(p?.precio_mayor ?? p?.precio ?? 0)
-    : Number(p?.precio_detal ?? p?.precio ?? 0);
-  const precioDe = (p, modo = modoPrecio) => {
-    const lista = precioListaDe(p, modo);
-    const descuento = descuentoDe(p);
-    return descuento > 0 ? Math.round(lista * (1 - descuento / 100) * 100) / 100 : lista;
-  };
-  const fotosDe = p => {
-    const fotos = Array.isArray(p?.imagenes) ? p.imagenes.filter(Boolean) : [];
-    if (fotos.length) return fotos;
-    return p?.imagen_url ? [p.imagen_url] : [];
-  };
-  const precioHtml = p => {
-    const descuento = descuentoDe(p);
-    const final = escapar(formatoMoneda(precioDe(p)));
-    if (!descuento) return `<strong class="precio-final">${final}</strong>`;
-    const antes = escapar(formatoMoneda(precioListaDe(p)));
-    return `<strong class="precio-final">${final}</strong><s class="precio-antes">${antes}</s><b class="descuento-etiqueta">-${descuento}%</b>`;
-  };
+  // Las vistas (tarifas, tarjetas, portada, ficha y galería) viven en 09-vistas.js
+  // y se comparten con la vista previa del panel para no duplicar el diseño.
+  const V = VistasElixir;
+  const MODO_ESTATICO = Boolean(APIElixir.esEstatico);
+  const formatoMoneda = valor => V.formatoMoneda(valor, moneda);
+  const precioLista = (p, modo = modoPrecio) => V.precioLista(p, modo);
+  const precioDe = (p, modo = modoPrecio) => V.precioDe(p, modo);
   const porId = id => productos.find(p => String(p.id) === String(id));
-  const stockDe = p => Math.max(0, Number(p?.stock) || 0);
-  const enStock = p => stockDe(p) > 0;
-  const claseStock = p => stockDe(p) <= 0 ? "agotado" : stockDe(p) <= 3 ? "pocas" : "";
-  const textoStock = p => stockDe(p) <= 0 ? "Agotado" : stockDe(p) <= 3 ? `¡Últimas ${stockDe(p)} unidades!` : `${stockDe(p)} disponibles`;
-  const textoStockCorto = p => stockDe(p) <= 0 ? "Agotado" : `${stockDe(p)} en stock`;
-  const icono = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
-  const formato = p => `${p.tipo || "Perfume"} · ${Number(p.ml) || 0}\u00A0ml`;
-  const dos = n => String(n).padStart(2, "0");
-  const escapar = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-
-  // Imagen individual (API) o frasco de la lámina local (modo demostración).
-  const foto = (p, clase = "") => p.imagen_url
-    ? `<span class="foto-producto ${clase}" aria-hidden="true"><img src="${escapar(p.imagen_url)}" alt="" draggable="false" loading="lazy" decoding="async"></span>`
-    : `<span class="frasco ${escapar(p.id)} ${clase}" aria-hidden="true"><img src="${escapar(p.frasco)}" style="--centro:${Number(p.posicion ?? 50)}" alt="" draggable="false"></span>`;
-  const imagenRespaldo = p => p.visual3d
-    ? `<span class="frasco ${escapar(p.id)}" aria-hidden="true"><img src="${escapar(p.frasco)}" style="--centro:${Number(p.posicion ?? 50)}" alt="" draggable="false"></span>`
-    : `<span class="foto-producto" aria-hidden="true"><img src="${escapar(p.imagen_url)}" alt="" draggable="false"></span>`;
+  const stockDe = p => V.stockDe(p);
+  const enStock = p => V.enStock(p);
+  const claseStock = p => V.claseStock(p);
+  const textoStock = p => V.textoStock(p);
+  const textoStockCorto = p => V.textoStockCorto(p);
+  const icono = id => V.icono(id);
+  const escapar = t => V.escapar(t);
+  const formato = p => `${escapar(p.tipo || "Perfume")} · ${Number(p.ml) || 0}\u00A0ml`;
+  const foto = (p, clase = "") => V.fotoHtml(p, clase);
+  const imagenRespaldo = p => V.imagenRespaldo(p);
+  const listaNotas = grupo => V.listaNotas(grupo);
+  const sticker = n => V.stickerNota(n);
+  const motivo = (p, i) => V.motivo(p, i);
 
   const selectorModo = (variante = "") => `<div class="modo-precio ${variante}" role="group" aria-label="Modalidad de precios">
-    <button type="button" data-accion="modo" data-modo="detal" aria-pressed="${modoPrecio === "detal"}">Detal</button>
-    <button type="button" data-accion="modo" data-modo="mayor" aria-pressed="${modoPrecio === "mayor"}">Mayor</button>
+    <button type="button" data-accion="modo" data-modo="detal" aria-pressed="${modoPrecio === "detal"}">${variante ? "Detal" : "Al detal"}</button>
+    <button type="button" data-accion="modo" data-modo="mayor" aria-pressed="${modoPrecio === "mayor"}">${variante ? "Mayor" : "Al mayor"}</button>
   </div>`;
+  const etiquetaModo = (m = modoPrecio) => V.etiquetaModo(m);
   function pintarModos() {
-    $$("[data-accion='modo']").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.modo === modoPrecio)));
+    V.pintarModos(document, modoPrecio, "modo");
   }
 
   let toastTimer = 0;
@@ -114,6 +92,7 @@
   function actualizar() {
     const total = [...bolsa.values()].reduce((a, b) => a + b, 0);
     $("#total").textContent = total;
+    $("#total").hidden = total === 0;
     $("#mi-bolsa").setAttribute("aria-label", "Abrir bolsa, unidades " + total);
     $("#hay-favoritos").hidden = favoritos.size === 0;
     $$('[data-accion="guardar"]').forEach(b => {
@@ -122,15 +101,12 @@
       const nombre = porId(b.dataset.id)?.nombre || "";
       b.setAttribute("aria-label", (activo ? "Quitar de favoritos " : "Guardar en favoritos ") + nombre);
     });
+    if (fuenteCatalogo === "error") return;
     try {
       localStorage.setItem(llave, JSON.stringify({favoritos: [...favoritos], bolsa: Object.fromEntries(bolsa)}));
     } catch { /* En modo privado puede faltar espacio o permiso. */ }
   }
-  const favorito = p => {
-    const activo = favoritos.has(String(p.id));
-    return `<button type="button" class="icono favorito" data-accion="guardar" data-id="${escapar(p.id)}"
-    aria-pressed="${activo}" aria-label="${activo ? "Quitar de favoritos" : "Guardar en favoritos"} ${escapar(p.nombre)}">${icono("corazon")}</button>`;
-  };
+  const favorito = p => V.favoritoHtml(p, favoritos.has(String(p.id)));
 
   // 01b · Música ambiental opcional (sin autoplay forzado; fade suave y pausa al ocultar pestaña).
   const btnMusica = $("#musica");
@@ -200,9 +176,10 @@
     }
   });
 
-  // 02 · Carrusel sincronizado con la ficha, el precio, el botón y el contador.
-  const duracion = Math.max(5, segundosPorPortada) * 1000;
-  let actual = 0, pasado = 0, pausa = reducido.matches, visible = true, encima = false;
+  // 02 · Selección manual de la portada.
+  const tactil = window.matchMedia("(hover: none), (max-width: 780px)");
+  let actual = 0, pausa = reducido.matches || tactil.matches, visible = true;
+  const presentacion = $(".presentacion");
   let ultimo = performance.now(), raf = 0;
   // Las tres notas son botones reales. Se conserva el foco mientras se muestra el perfume.
   const etapas = ["Salida", "Corazón", "Fondo"];
@@ -212,12 +189,14 @@
     "El aroma principal que aparece tras la salida.",
     "La estela que permanece en la piel."
   ];
-  // Una sola imagen transparente contiene los doce motivos en tres columnas y cuatro filas.
-  const motivo = (p,i) => `<span class="motivo" data-figura="${3 * (Number(p.filaNotas) || 0) + i}" aria-hidden="true">
-    <img src="${escapar(TIENDA.imagenNotas)}" style="--x:${-i*100}%;--y:${-(Number(p.filaNotas) || 0)*100}%" alt="" draggable="false">
-  </span>`;
+  document.addEventListener("error", e => {
+    if (e.target.matches?.(".motivo img")) {
+      const env = e.target.closest(".ingrediente") || e.target.parentElement;
+      env.hidden = true;
+    }
+  },true);
   function mostrarNotas(p) {
-    const composicion = p.composicionNotas || OrbitaElixir.composicionBase;
+    const composicion = (p.composicionNotas || OrbitaElixir.composicionBase).filter(cfg=>p.principales[cfg.nota]?.imagen);
     const filtroBase = p.filtroNotas || "brightness(0.94) contrast(1.06) drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55))";
     grupoNotas.setAttribute("aria-label", "Notas olfativas de " + p.nombre);
     grupoNotas.innerHTML = composicion.map((cfg) => {
@@ -248,16 +227,16 @@
     abrir("notas", "Notas olfativas", `
       <div class="perfil-aroma" style="--tono:${escapar(p.tono || "127,21,10")}">${foto(p)}
         <div><p class="etiqueta">${escapar(p.familia)} · ${escapar(p.publico)}</p><h3>${escapar(p.nombre)}</h3>
-        <p class="detalle-min">${formato(p)} · ${precioHtml(p)}</p>
+        <p class="detalle-min">${formato(p)} · ${formatoMoneda(precioDe(p))} · ${etiquetaModo()}</p>
         <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span></div>
       </div>
       <div class="etapas" style="--tono:${escapar(p.tono || "127,21,10")}">
-      ${etapas.map((etapa,i) => `<div class="etapa${i===elegida ? ' enfocada' : ''}">
-        ${motivo(p,i)}<div><p class="etiqueta">${etapa}</p><strong>${escapar(p.notas?.[i] || "Por definir")}</strong><p>${tiempos[i]}</p></div>
+      ${etapas.map((etapa,i) => !p.grupos[i].length ? "" : `<div class="etapa${i===elegida ? ' enfocada' : ''}">
+        <div><p class="etiqueta">${etapa}</p><div class="lista-notas">${listaNotas(p.grupos[i])}</div><p>${tiempos[i]}</p></div>
       </div>`).join("")}
       </div>
       ${botonAgregar(p)}
-      <button type="button" class="boton secundario directo-ficha" data-accion="directo" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>Pedir por WhatsApp</button>
+      <button type="button" class="boton secundario directo-ficha" data-accion="directo" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>${TIENDA.whatsapp ? "Pedir por WhatsApp" : "Ver pedido"}</button>
       <button type="button" class="boton secundario" data-accion="ficha" data-id="${escapar(p.id)}">Ver detalles del perfume</button>
     `);
   }
@@ -268,58 +247,96 @@
   function prepararMiniaturas() {
     $("#miniaturas").innerHTML = destacados.map((p, i) => `<button type="button" class="muestra" data-indice="${i}"
       aria-pressed="${i === 0}" aria-label="Mostrar ${escapar(p.nombre)}" title="${escapar(p.nombre)}" data-accion="elegir">${foto(p)}</button>`).join("");
-    $("#paginas").textContent = dos(destacados.length);
+    $("#miniaturas").hidden = destacados.length < 2;
   }
   function mostrar(i, manual = false) {
     if (!destacados.length) return;
     actual = (i + destacados.length) % destacados.length;
     const p = destacados[actual];
-    pasado = 0;
     portada.dataset.perfume = p.id;
     portada.style.setProperty("--tono", p.tono);
     portada.style.setProperty("--luz", p.luz);
     $("#respaldo").innerHTML = imagenRespaldo(p);
     mostrarNotas(p);
     $$(".muestra").forEach((b, n) => b.setAttribute("aria-pressed", String(n === actual)));
-    const descuento = descuentoDe(p);
-    const bloqueDescuento = descuento > 0
-      ? `<span class="precio-secundario"><s class="precio-antes" data-precio-antes-portada>${formatoMoneda(precioListaDe(p))}</s><b class="descuento-etiqueta">-${descuento}%</b></span>`
-      : "";
-    $("#texto-portada").innerHTML = `<p class="etiqueta">${escapar(p.tipo)}<i aria-hidden="true"></i>${escapar(p.publico)}</p>
-      <h1 class="${String(p.nombre).length > 9 ? "largo" : ""}">${escapar(p.nombre)}</h1>
-      <p class="descripcion">${escapar(p.frase)}</p>
-      <p class="precio"><strong data-precio-portada>${formatoMoneda(precioDe(p))}</strong>${bloqueDescuento}<span>${Number(p.ml) || 0} ml</span></p>
-      <div class="opciones-compra">${selectorModo()}<span class="stock-info ${claseStock(p)}">${escapar(textoStock(p))}</span></div>`;
+    $("#texto-portada").innerHTML = V.heroHtml(p, {modo: modoPrecio, accionModo: "modo", accionNotas: "notas"});
     seleccionarModelo(manual || estaIniciado);
     estaIniciado = true;
     if (!reducido.matches) $("#texto-portada").animate(
       [{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"translateY(0)"}],
       {duration:590, easing:"cubic-bezier(.2,.74,.28,1)"}
     );
-    $("#pagina").textContent = dos(actual + 1);
     const hayStock = enStock(p);
     $("#agregar").dataset.id = $("#detalles").dataset.id = $("#directo").dataset.id = p.id;
     $("#agregar").disabled = !hayStock;
     $("#directo").disabled = !hayStock;
     $("#agregar-texto").textContent = hayStock ? "Añadir a la bolsa" : "Agotado";
-    $("#directo").title = hayStock ? "Pedir por WhatsApp" : "Agotado";
-    $("#directo").setAttribute("aria-label", hayStock ? "Pedir " + p.nombre + " por WhatsApp" : p.nombre + " agotado");
+    actualizarBotonesWhatsapp();
     $("#agregar").setAttribute("aria-label", hayStock ? "Añadir a la bolsa " + p.nombre : p.nombre + " agotado");
     if (manual) aviso(p.nombre + ", " + formatoMoneda(precioDe(p)));
-    actualizarBarra();
   }
-  function actualizarBarra() {
-    if (!destacados.length) return;
-    reloj.style.transform = "scaleX(" + ((actual + (pausa ? 1 : pasado / duracion)) / destacados.length) + ")";
+  // Mantiene sincronizado el botón de WhatsApp con /api/configuracion.
+  function actualizarBotonesWhatsapp() {
+    const boton = $("#directo");
+    if (!boton) return;
+    const activo = Boolean(TIENDA.whatsapp);
+    boton.innerHTML = activo ? icono("whatsapp") + "WhatsApp" : "Ver pedido";
+    const p = destacados[actual];
+    if (!p) return;
+    const hayStock = enStock(p);
+    boton.title = hayStock ? (activo ? "Pedir por WhatsApp" : "Ver pedido") : "Agotado";
+    boton.setAttribute("aria-label", hayStock ? boton.title + " · " + p.nombre : p.nombre + " agotado");
   }
-  function control() {
-    pausaVisual();
-    const b = $("#reproduccion");
-    b.innerHTML = icono(pausa ? "reproducir" : "pausa");
-    b.title = pausa ? "Reproducir carrusel" : "Pausar carrusel";
-    b.setAttribute("aria-label", b.title);
-    actualizarBarra();
+  // Actualiza la etiqueta del botón de pedido directo en fichas ya abiertas sin volver a montar la galería.
+  function actualizarBotonesPedidoDirecto() {
+    const activo = Boolean(TIENDA.whatsapp);
+    $$(".pedido-directo").forEach(boton => {
+      boton.innerHTML = activo ? icono("whatsapp") + "WhatsApp" : "Ver pedido";
+      boton.setAttribute("aria-label", activo ? "Pedir por WhatsApp" : "Ver pedido");
+    });
   }
+  let promesaWhatsapp = null;
+  function sincronizarWhatsapp() {
+    if (location.protocol === "file:" || MODO_ESTATICO) {
+      actualizarBotonesWhatsapp();
+      actualizarBotonesPedidoDirecto();
+      return Promise.resolve(TIENDA.whatsapp);
+    }
+    if (fuenteCatalogo === "error") {
+      TIENDA.whatsapp = "";
+      actualizarBotonesWhatsapp();
+      actualizarBotonesPedidoDirecto();
+      return Promise.resolve("");
+    }
+    if (promesaWhatsapp) return promesaWhatsapp;
+    promesaWhatsapp = (async () => {
+      const numero = await APIElixir.leerWhatsapp();
+      const cambio = numero !== TIENDA.whatsapp;
+      TIENDA.whatsapp = numero;
+      if (cambio) {
+        actualizarBotonesWhatsapp();
+        actualizarBotonesPedidoDirecto();
+        if (panel.open && (vista === "directo" || vista === "bolsa")) {
+          const scroll = panel.scrollTop;
+          if (vista === "directo" && pedidoDirectoId) {
+            const pd = porId(pedidoDirectoId);
+            if (pd) pedirUno(pd);
+          } else if (vista === "bolsa") {
+            verBolsa();
+          }
+          panel.scrollTop = scroll;
+        }
+      }
+      return numero;
+    })().catch(() => {
+      TIENDA.whatsapp = "";
+      actualizarBotonesWhatsapp();
+      return "";
+    }).finally(() => { promesaWhatsapp = null; });
+    return promesaWhatsapp;
+  }
+  window.addEventListener("focus", () => { sincronizarWhatsapp(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarWhatsapp(); });
   function centrarModelo() {
     if (scrollY > 70 && innerHeight >= 575) {
       window.scrollTo({top:0,behavior:reducido.matches?"instant":"smooth"});
@@ -335,9 +352,8 @@
   function bloquearCambio(estado) {
     portada.classList.toggle("cambiando", estado);
     grupoNotas.inert = estado;
-    acciones.inert = estado;
+    presentacion.inert = estado;
     acciones.setAttribute("aria-busy", String(estado));
-    girar.disabled = estado;
   }
   function pendientes() {
     $$(".muestra").forEach((b,i) => b.classList.toggle("pendiente", i === destino() && i !== actual));
@@ -353,7 +369,7 @@
       else siguiente = indice === actual ? null : {indice, manual};
       pendientes(); return;
     }
-    if (indice === actual) { pasado = 0; actualizarBarra(); return; }
+    if (indice === actual) return;
     viaje = {indice, manual, edad:0, cambiado:false};
     progreso = 0;
     bloquearCambio(true); pendientes(); arrancar();
@@ -387,15 +403,9 @@
     posicionNotas = orbita.pintar(dt, tiempo, progreso, pausa || !!agarre, reducido.matches, giro, suaveRatonX, suaveRatonY);
   }
   function elegir(i) {
-    // Reiniciar el intervalo sin inmovilizar las notas. Se respeta la pausa explícita.
     if (!destacados.length) return;
-    centrarModelo(); solicitar(i, true); control();
+    centrarModelo(); solicitar(i, true);
   }
-  $("#reproduccion").addEventListener("click", () => {
-    pausa = !pausa;
-    if (pausa && !viaje && !reducido.matches) orbita.colocar();
-    control(); arrancar();
-  });
   grupoNotas.addEventListener("focusin", e => {
     if (e.target.matches(":focus-visible") && !viaje && !reducido.matches) {
       orbita.colocar(); arrancar();
@@ -407,8 +417,9 @@
       e.preventDefault(); elegir(destino() + orden[e.key]); $$(".muestra")[destino()]?.focus();
     }
   });
-  acciones.addEventListener("pointerenter", e => { encima = e.pointerType === "mouse"; });
-  acciones.addEventListener("pointerleave", () => { encima = false; });
+  tactil.addEventListener("change", () => {
+    pausa = reducido.matches || tactil.matches; pausaVisual(); arrancar();
+  });
 
   // 03 · Una sola línea de tiempo para cámara, rotación, cambio de perfume y nube.
   const atomizador = BrumaElixir.crear(lienzo);
@@ -442,10 +453,9 @@
     const p = destacados[actual];
     const clave = clave3d(p);
     listo = !!(visor && clave && visor.disponible(clave) && fondos[actual] && fondos[actual].naturalWidth);
-    modelo.hidden = girar.hidden = !listo;
+    modelo.hidden = !listo;
     portada.classList.toggle("con-modelo", listo);
     if (listo) dibujar();
-    if (p) girar.setAttribute("aria-label", "Girar el frasco de " + p.nombre + " 360 grados");
   }
   function cargarVisor() {
     if (!destacados.length) return;
@@ -482,18 +492,16 @@
   }
   function rotar() {
     if (!listo) return;
-    pasado = 0;
     centrarModelo();
     inicioVuelta = giro;
     objetivo = Math.floor(giro / TAU + .5) * TAU + TAU;
     vuelta = 0; arrancar();
   }
-  girar.addEventListener("click", rotar);
   gesto.addEventListener("pointerdown", e => {
     if (e.button !== 0 || !e.isPrimary) return;
     gesto.setPointerCapture(e.pointerId);
     agarre = {x:e.clientX,y:e.clientY,base:giro,id:e.pointerId,movido:false};
-    vuelta = null; objetivo = giro; pasado = 0; gesto.classList.add("agarrado"); arrancar();
+    vuelta = null; objetivo = giro; gesto.classList.add("agarrado"); arrancar();
   });
   gesto.addEventListener("pointermove", e => {
     if (!agarre || agarre.id !== e.pointerId) return;
@@ -540,11 +548,7 @@
     const activo = viaje || !pausa || orbita.pendiente() || agarre || vuelta !== null || cambio < 1.6 || rotarHasta > tiempo || Math.abs(giro - objetivo) > .001 || Math.abs(altitud) > .001 || Math.abs(ratonX - suaveRatonX) > .004 || Math.abs(ratonY - suaveRatonY) > .004;
     if (!activo) return;
     tiempo += dt / 1000; cambio += dt / 1000;
-    if (!viaje && !pausa && !agarre && vuelta === null && !encima && !acciones.contains(document.activeElement)
-        && !orbita.detenida() && !portada.querySelector(".muestra:focus-visible")) pasado += dt;
-    if (!viaje && pasado >= duracion && destacados.length > 1) solicitar(actual + 1);
     avanzar(dt / 1000);
-    actualizarBarra();
     if (vuelta !== null) {
       vuelta = Math.min(1, vuelta + dt / (reducido.matches ? 2600 : 2120));
       giro = inicioVuelta + (objetivo - inicioVuelta) * suave(vuelta);
@@ -575,52 +579,67 @@
   reducido.addEventListener("change", () => {
     if (!destacados.length) return;
     const indice = destino(); siguiente = null; terminar();
-    pausa = reducido.matches; control(); atomizador.limpiar(); mostrar(indice); redimensionar();
+    pausa = reducido.matches || tactil.matches; pausaVisual(); atomizador.limpiar(); mostrar(indice); redimensionar();
   });
 
-  // 04 · Catálogo (consume los productos activos que llegan de /api/perfumes).
+  // 04 · Catálogo (consume los productos activos de /api/perfumes o del catálogo estático).
+  // Ambos buscadores usan los mismos criterios. El del catálogo conserva la familia elegida.
+  const campoCatalogo = $("#consulta");
+  const botonBuscar = $("#abrir-buscador");
+  const normalizarBusqueda = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function coincidencias(texto, familia = "Todas") {
+    const palabras = normalizarBusqueda(texto).trim().split(/\s+/).filter(Boolean);
+    return productos.filter(p => {
+      if (familia !== "Todas" && p.familia !== familia) return false;
+      const datos = normalizarBusqueda([p.nombre, p.marca, p.familia, p.publico, p.tipo, p.categoria, p.sinonimos, ...(p.notas || [])].join(" "));
+      return palabras.every(t => datos.includes(t));
+    });
+  }
+  function mostrarBuscador(abierto) {
+    $("#buscador").hidden = !abierto;
+    botonBuscar.setAttribute("aria-expanded", String(abierto));
+    if (abierto) campoCatalogo.focus();
+    else {
+      campoCatalogo.value = "";
+      listar(familiaActual);
+      botonBuscar.focus();
+    }
+  }
+  botonBuscar.addEventListener("click", () => mostrarBuscador($("#buscador").hidden));
+  $("#cerrar-buscador").addEventListener("click", () => mostrarBuscador(false));
+  campoCatalogo.addEventListener("input", () => listar(familiaActual));
+  campoCatalogo.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      mostrarBuscador(false);
+    }
+  });
+  const familiaMovil = $("#familia-movil");
+  familiaMovil.addEventListener("change", () => listar(familiaMovil.value));
   function iniciarFiltros() {
-    const filtros = ["Todas", ...new Set(productos.map(p => p.familia).filter(Boolean))];
+    const filtros = [...new Set(["Todas", ...productos.map(p => p.familia).filter(Boolean)])];
+    familiaMovil.hidden = false;
+    familiaMovil.innerHTML = filtros.map(f => `<option value="${escapar(f)}">${escapar(f)}</option>`).join("");
     $("#filtros").innerHTML = filtros.map(f => `<button type="button" data-accion="filtrar" data-familia="${escapar(f)}">${escapar(f)}</button>`).join("");
   }
   function listar(familia) {
     familiaActual = familia || "Todas";
-    const lista = productos.filter(p => familiaActual === "Todas" || p.familia === familiaActual);
+    familiaMovil.value = familiaActual;
+    const lista = coincidencias(campoCatalogo.value, familiaActual);
     $$("#filtros button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.familia === familiaActual)));
-    $("#productos").innerHTML = lista.length ? lista.map(p => `<article class="tarjeta" style="--tono:${escapar(p.tono || "127,21,10")}" data-id="${escapar(p.id)}">
-      <button type="button" class="preview" data-accion="ficha" data-id="${escapar(p.id)}" aria-label="Ver detalles de ${escapar(p.nombre)}">
-        ${foto(p)}
-        ${p.mas_vendido ? '<span class="etiqueta-vendido">Más vendido</span>' : ""}
-        ${descuentoDe(p) > 0 ? `<span class="descuento-sello" aria-hidden="true">-${descuentoDe(p)}%</span>` : ""}
-      </button>
-      ${favorito(p)}
-      <div class="datos-tarjeta">
-        <div>
-          <p class="marca-producto">${escapar(p.marca || "Elixir Parfum")}</p>
-          <h3><button type="button" data-accion="ficha" data-id="${escapar(p.id)}">${escapar(p.nombre)}</button></h3>
-          <p class="detalle-min">${formato(p)}</p>
-          <span class="valor-producto">${precioHtml(p)}</span>
-          <span class="stock-tarjeta ${claseStock(p)}">${escapar(textoStockCorto(p))}</span>
-        </div>
-        <button type="button" class="icono rapido" aria-label="${enStock(p) ? "Añadir a la bolsa " + escapar(p.nombre) : escapar(p.nombre) + " agotado"}" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>${icono("mas")}</button>
-      </div>
-    </article>`).join("") : '<p class="catalogo-vacio">No hay fragancias disponibles por ahora.</p>';
+    $("#productos").innerHTML = lista.length ? lista.map(p => V.tarjetaHtml(p, {
+      modo: modoPrecio, esFavorito: favoritos.has(String(p.id))
+    })).join("") : productos.length
+      ? '<div class="catalogo-vacio"><p>No encontramos fragancias con esos filtros.</p><button class="boton" data-accion="restablecer">Ver todas</button></div>'
+      : '<p class="catalogo-vacio">No hay fragancias disponibles por ahora.</p>';
     $("#coincidencias").textContent = lista.length + (lista.length === 1 ? " fragancia" : " fragancias");
     pintarModos();
   }
   function refrescarModo() {
     pintarModos();
-    const p = destacados[actual];
-    if (p) {
-      $$("[data-precio-portada]").forEach(el => { el.textContent = formatoMoneda(precioDe(p)); });
-      $$("[data-precio-antes-portada]").forEach(el => { el.textContent = formatoMoneda(precioListaDe(p)); });
-    }
     listar(familiaActual);
     if (!panel.open) return;
-    if (vista === "ficha" && fichaActual) {
-      const pf = porId(fichaActual.id);
-      if (pf) abrir("ficha", pf.nombre, fichaHtml(pf, fichaActual.sugerencia, fichaActual.volver));
-    } else if (vista === "directo" && pedidoDirectoId) {
+    if (vista === "directo" && pedidoDirectoId) {
       const pd = porId(pedidoDirectoId);
       if (pd) pedirUno(pd);
     } else if (vista === "bolsa") {
@@ -644,10 +663,10 @@
 
   // 05 · Ventanas de producto, búsqueda, guía y selección local
   let vista = "", consulta = "", origen = "";
-  let fichaActual = null, pedidoDirectoId = null, pedidoActual = null, pedidoAbierto = null;
-  let galeriaActual = { id: null, indice: 0 };
+  let pedidoDirectoId = null, pedidoActual = null, pedidoAbierto = null;
   function abrir(tipo, titulo, html) {
     vista = tipo;
+    panel.dataset.vista = tipo;
     $("#titulo-panel").textContent = titulo;
     contenido.innerHTML = html;
     if (!panel.open) {
@@ -660,8 +679,7 @@
   }
   function cerrar() { panel.close(); }
   panel.addEventListener("close", () => {
-    vista = ""; origen = ""; fichaActual = null; pedidoDirectoId = null; pedidoActual = null; pedidoAbierto = null;
-    galeriaActual = { id: null, indice: 0 };
+    vista = ""; origen = ""; pedidoDirectoId = null; pedidoActual = null; pedidoAbierto = null;
     pausaVisual(); arrancar();
   });
   panel.addEventListener("click", e => {
@@ -670,7 +688,7 @@
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cerrar();
   });
   const irCatalogo = '<a class="boton" href="#catalogo" data-accion="cerrar">Explorar catálogo</a>';
-  const botonAgregar = p => `<button type="button" class="boton" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>${icono("bolsa")}${enStock(p) ? "Añadir a la bolsa" : "Agotado"}</button>`;
+  const botonAgregar = p => V.botonAgregar(p);
 
   function calcularPedido(lineas) {
     return PedidosElixir.preparar(lineas, { ...TIENDA, productos }, {
@@ -682,7 +700,7 @@
     const { enlace, texto } = calcularPedido(lineas);
     pedidoAbierto = { enlace, texto };
     const esLocal = entregaElegida === "Delivery local";
-    return `<div class="resumen-modo"><span>Precios <strong>${modoPrecio === "mayor" ? "Mayor" : "Detal"}</strong></span>${selectorModo("claro")}</div>
+    return `<div class="resumen-modo"><span>Tarifa del pedido</span>${selectorModo("claro")}</div>
       <div class="entrega-pedido">
         <p class="etiqueta">Tipo de entrega</p>
         <div class="entrega-opciones" role="group" aria-label="Tipo de entrega">
@@ -693,8 +711,8 @@
         <input type="text" id="destino-pedido" maxlength="120" autocomplete="off" placeholder="${esLocal ? "Ej.: Chacao, Caracas" : "Ej.: Valencia, Carabobo"}" value="${escapar(destinoElegido)}">
       </div>
       <div class="pedido-wa">
-        ${enlace ? `<a class="boton whatsapp" id="enlace-whatsapp" href="${escapar(enlace)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${icono("whatsapp")}Pedir por WhatsApp</a>` : '<p class="aviso-pedido">Falta el número de la tienda. Puedes copiar tu pedido.</p>'}
-        <p class="nota">El mensaje se abre en WhatsApp para que confirmes el envío. La tienda te indicará disponibilidad, costo de entrega y forma de pago.</p>
+        ${enlace ? `<a class="boton whatsapp" id="enlace-whatsapp" href="${escapar(enlace)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${icono("whatsapp")}Pedir por WhatsApp</a>` : '<p class="aviso-pedido">WhatsApp no está disponible. Puedes copiar tu pedido.</p>'}
+        ${enlace ? '<p class="nota">Confirma disponibilidad, envío y pago con la tienda en WhatsApp.</p>' : ""}
         <details><summary>Ver mensaje del pedido</summary><p class="texto-pedido" id="texto-pedido">${escapar(texto)}</p></details>
         <button type="button" class="copiar-pedido" data-accion="copiar">${icono("copiar")}Copiar pedido</button>
         <div id="estado-copia" role="status"></div>
@@ -732,72 +750,35 @@
     if (!p) return;
     pedidoDirectoId = p.id;
     abrir("directo", "Pedido directo", `<div class="linea">${linea(p)}</div>
-      <p class="nota">Vas a pedir una unidad de ${escapar(p.nombre)}. Tu bolsa se mantiene aparte.</p>
-      <p class="stock-linea ${claseStock(p)}">${escapar(textoStock(p))}</p>
+      <p class="nota">Una unidad, sin modificar tu bolsa.</p>
       ${accionesPedido([[p.id, 1]])}
-      <button type="button" class="boton secundario" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>Añadir a la bolsa y ajustar cantidad</button>`);
+      <button type="button" class="boton secundario" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>Añadir a la bolsa</button>`);
   }
-  function galeriaFichaHtml(p) {
-    const fotos = fotosDe(p);
-    if (!fotos.length) return `<div class="preview" style="--tono:${escapar(p.tono || "127,21,10")}">${foto(p)}</div>`;
-    const total = fotos.length;
-    const indice = galeriaActual.id === p.id ? ((galeriaActual.indice % total) + total) % total : 0;
-    const descuento = descuentoDe(p);
-    return `<div class="galeria-producto">
-      <div class="preview" style="--tono:${escapar(p.tono || "127,21,10")}">
-        <span class="foto-producto"><img data-galeria-principal src="${escapar(fotos[indice])}" alt="${escapar(p.nombre)} - foto ${indice + 1}" draggable="false"></span>
-        ${descuento > 0 ? `<span class="galeria-descuento">-${descuento}%</span>` : ""}
-        ${total > 1 ? `<button type="button" class="galeria-flecha galeria-flecha--anterior" data-accion="foto-anterior" aria-label="Foto anterior">‹</button>
-        <button type="button" class="galeria-flecha galeria-flecha--siguiente" data-accion="foto-siguiente" aria-label="Foto siguiente">›</button>
-        <span class="galeria-contador" data-galeria-contador aria-live="polite">${indice + 1} / ${total}</span>` : ""}
-      </div>
-      ${total > 1 ? `<div class="galeria-miniaturas" role="group" aria-label="Fotos de ${escapar(p.nombre)}">${fotos.map((url, i) => `<button type="button" class="galeria-mini" data-accion="foto" data-indice="${i}" aria-pressed="${i === indice}" aria-label="Ver foto ${i + 1} de ${total}"><img src="${escapar(url)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
-    </div>`;
-  }
-  function actualizarGaleria(p) {
-    const fotos = fotosDe(p);
-    if (!fotos.length) return;
-    const total = fotos.length;
-    const indice = ((galeriaActual.indice % total) + total) % total;
-    galeriaActual = { id: p.id, indice };
-    const principal = contenido.querySelector("[data-galeria-principal]");
-    if (principal) {
-      principal.src = fotos[indice];
-      principal.alt = `${p.nombre} - foto ${indice + 1}`;
-    }
-    contenido.querySelectorAll("[data-accion='foto']").forEach(boton => {
-      boton.setAttribute("aria-pressed", String(Number(boton.dataset.indice) === indice));
-    });
-    const contador = contenido.querySelector("[data-galeria-contador]");
-    if (contador) contador.textContent = `${indice + 1} / ${total}`;
+  // La galería y la ficha se renderizan con las vistas compartidas con el panel.
+  function montarGaleria(p, contenedor = contenido) {
+    V.montarGaleria(p, contenedor);
   }
   function fichaHtml(p, sugerencia, volver) {
-    const hayStock = enStock(p);
-    return `${galeriaFichaHtml(p)}
-      <div class="fila ficha">
-        <div>
-          <p class="etiqueta">${sugerencia ? "Tu recomendación" : escapar([p.familia, p.publico, p.marca].filter(Boolean).join(" · "))}</p>
-          <p class="ficha-precio-linea">${formato(p)} · ${precioHtml(p)}</p>
-          <span class="stock-linea ${claseStock(p)}">${escapar(textoStock(p))}</span>
-        </div>${favorito(p)}
-      </div>
-      <div class="resumen-modo"><span>Precio <strong>${modoPrecio === "mayor" ? "Mayor" : "Detal"}</strong></span>${selectorModo("claro")}</div>
-      <p>${escapar(p.frase)}</p>
-      <dl class="piramide">${etapas.map((k,i) => `<div><dt>${k}</dt><dd>${motivo(p,i)}${escapar(p.notas?.[i] || "Por definir")}</dd></div>`).join("")}${p.intensidad ? `<div><dt>Intensidad</dt><dd>${escapar(p.intensidad)}</dd></div>` : ""}</dl>
-      ${p.momento ? `<p>${escapar(p.momento)}</p>` : ""}${botonAgregar(p)}
-      <button type="button" class="boton secundario directo-ficha" data-accion="directo" data-id="${escapar(p.id)}" ${hayStock ? "" : "disabled"}>${icono("whatsapp")}Pedir este perfume por WhatsApp</button>
-      ${volver ? `<button type="button" class="boton secundario" data-accion="${escapar(origen)}">${escapar(volver)}</button>` : ""}`;
+    return V.fichaHtml(p, {
+      modo: modoPrecio,
+      esFavorito: favoritos.has(String(p.id)),
+      sugerencia,
+      volver,
+      origen,
+      whatsappActivo: Boolean(TIENDA.whatsapp),
+      accionModo: "modo",
+      accionNotas: "notas"
+    });
   }
   function verFicha(p, sugerencia = false) {
     if (!p) return;
     if (vista !== "ficha") origen = vista;
-    if (galeriaActual.id !== p.id) galeriaActual = { id: p.id, indice: 0 };
     const volver = {buscar:"Volver a la búsqueda",favoritos:"Volver a favoritos",bolsa:"Volver a la bolsa",guia:"Repetir la guía"}[origen];
-    fichaActual = { id: p.id, sugerencia, volver };
-    abrir("ficha", p.nombre, fichaHtml(p, sugerencia, volver));
+    abrir("ficha",p.nombre,fichaHtml(p,sugerencia,volver));
+    montarGaleria(p);
   }
   const linea = p => `<button type="button" class="seleccion" data-accion="ficha" data-id="${escapar(p.id)}">${foto(p)}
-      <span><span class="nombre">${escapar(p.nombre)}</span><span class="detalle-min">${formato(p)} · <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span></span><span class="precio-linea">${precioHtml(p)}</span></span></button>`;
+      <span><span class="nombre">${escapar(p.nombre)}</span><span class="detalle-min">${formato(p)} · <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span></span><span class="precio-linea">${formatoMoneda(precioDe(p))} · ${etiquetaModo()}</span></span></button>`;
   const resultados = lista => lista.map(p => `<div class="linea">${linea(p)}<div class="controles">${favorito(p)}
     <button type="button" class="icono rapido" aria-label="${enStock(p) ? "Añadir a la bolsa " + escapar(p.nombre) : escapar(p.nombre) + " agotado"}" data-accion="agregar" data-id="${escapar(p.id)}" ${enStock(p) ? "" : "disabled"}>${icono("mas")}</button></div></div>`).join("");
   function verFavoritos() {
@@ -810,14 +791,10 @@
     abrir("buscar", "Buscar perfumes", `<label for="busqueda">Nombre, marca, familia o nota olfativa</label>
       <input type="search" id="busqueda" placeholder="Prueba con rosa, ámbar o menta" autocomplete="off">
       <div id="resultados" aria-live="polite"></div>`);
-    const campo = $("#busqueda"), limpio = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const campo = $("#busqueda");
     const filtrar = () => {
       consulta = campo.value;
-      const terminos = limpio(consulta).trim().split(/\s+/).filter(Boolean);
-      const lista = productos.filter(p => {
-        const texto = limpio([p.nombre, p.marca, p.familia, p.publico, p.tipo, ...(p.notas || [])].join(" "));
-        return terminos.every(t => texto.includes(t));
-      });
+      const lista = coincidencias(consulta);
       $("#resultados").innerHTML = lista.length ? resultados(lista) : '<p class="vacia">No hay coincidencias. Prueba con otra nota o familia.</p>';
     };
     campo.value = consulta;
@@ -828,7 +805,7 @@
     abrir("guia", "Tu fragancia", `<p>¿Qué aroma te gustaría llevar hoy?</p>
       ${productos.map(p => `<button type="button" class="selector" data-accion="sugerir" data-id="${escapar(p.id)}">
         ${escapar(p.familia === "Fresca" ? "Fresco" : p.familia === "Amaderada" ? "Amaderado" : p.familia)}
-        <small>${escapar(p.notas?.[1] || "")} · ${escapar(p.notas?.[2] || "")}</small></button>`).join("")}`);
+        <small>${escapar(p.notas.filter(Boolean).slice(-2).join(" · ") || p.nombre)}</small></button>`).join("")}`);
   }
   function menu() {
     abrir("menu", "Elixir Parfum", `<a class="selector" href="#inicio" data-accion="cerrar">Inicio</a>
@@ -848,8 +825,8 @@
       const maximo = Math.min(99, stockDe(p));
       return `<div class="linea">
         <button type="button" class="icono" style="width:auto;height:auto" data-accion="ficha" data-id="${escapar(id)}" aria-label="Detalles de ${escapar(p.nombre)}">${foto(p)}</button>
-        <div style="flex:1"><span class="nombre">${escapar(p.nombre)}</span>
-          <span class="detalle-min">${Number(p.ml) || 0} ml · ${formatoMoneda(precioDe(p))} c/u (${modoPrecio === "mayor" ? "Mayor" : "Detal"})${descuentoDe(p) > 0 ? ` · <b class="descuento-etiqueta">-${descuentoDe(p)}%</b>` : ""}</span>
+        <div class="item-bolsa"><span class="nombre">${escapar(p.nombre)}</span>
+          <span class="detalle-min">${Number(p.ml) || 0} ml · ${formatoMoneda(precioDe(p))} c/u</span>
           <span class="stock-linea ${claseStock(p)}">${escapar(textoStockCorto(p))}</span>
           <div class="unidades">
             <button type="button" class="icono" id="menos-${escapar(id)}" data-accion="restar" data-id="${escapar(id)}" aria-label="Restar una unidad de ${escapar(p.nombre)}" ${n === 1 ? "disabled" : ""}>${icono("menos")}</button>
@@ -885,7 +862,7 @@
     }
   }
 
-  document.addEventListener("click", e => {
+  document.addEventListener("click", async e => {
     const b = e.target.closest("[data-accion]");
     if (!b || b.disabled) return;
     const {accion, id, indice, familia, modo, entrega} = b.dataset;
@@ -894,12 +871,21 @@
       case "cerrar": cerrar(); break;
       case "elegir": elegir(Number(indice)); break;
       case "filtrar": listar(familia); break;
+      case "restablecer":
+        familiaActual = "Todas";
+        mostrarBuscador(false);
+        break;
       case "modo": {
         const nuevo = modo === "mayor" ? "mayor" : "detal";
         if (nuevo === modoPrecio) break;
         modoPrecio = nuevo;
         try { localStorage.setItem("elixir-modo-precio", modoPrecio); } catch { /* sin almacenamiento */ }
+        const scroll = panel.scrollTop;
         refrescarModo();
+        if (panel.open) {
+          panel.scrollTop = scroll;
+          panel.querySelector(`[data-modo="${modoPrecio}"]`)?.focus({preventScroll:true});
+        }
         break;
       }
       case "entrega":
@@ -907,28 +893,6 @@
         pintarEntrega();
         actualizarPedidoDinamico();
         break;
-      case "foto": {
-        const pf = fichaActual ? porId(fichaActual.id) : null;
-        if (!pf) break;
-        const total = fotosDe(pf).length;
-        const elegida = Number(indice);
-        if (elegida >= 0 && elegida < total) {
-          galeriaActual = { id: pf.id, indice: elegida };
-          actualizarGaleria(pf);
-        }
-        break;
-      }
-      case "foto-anterior":
-      case "foto-siguiente": {
-        const pf = fichaActual ? porId(fichaActual.id) : null;
-        if (!pf) break;
-        const total = fotosDe(pf).length;
-        if (total < 2) break;
-        const base = galeriaActual.id === pf.id ? galeriaActual.indice : 0;
-        galeriaActual = { id: pf.id, indice: base + (accion === "foto-siguiente" ? 1 : -1) };
-        actualizarGaleria(pf);
-        break;
-      }
       case "notas": if (p) verNotas(p, Number(indice)); break;
       case "ficha": if (p) verFicha(p); break;
       case "menu": menu(); break;
@@ -942,11 +906,16 @@
         aviso(p.nombre + (favoritos.has(id) ? " guardado en favoritos" : " eliminado de favoritos"), true);
         if (vista === "favoritos") verFavoritos();
         break;
-      case "bolsa": verBolsa(); break;
+      case "bolsa":
+        verBolsa();
+        sincronizarWhatsapp();
+        break;
       case "buscar": buscar(); break;
       case "directo":
-        if (p && enStock(p)) pedirUno(p);
-        else if (p) aviso(p.nombre + " está agotado", true);
+        if (p && enStock(p)) {
+          pedirUno(p);
+          sincronizarWhatsapp();
+        } else if (p) aviso(p.nombre + " está agotado", true);
         break;
       case "copiar": copiar(); break;
       case "musica": alternarMusica(); break;
@@ -964,6 +933,7 @@
         const cantidad = accion === "eliminar" ? 0 : Math.min(maximo, Math.max(0, actuales + (accion === "agregar" ? 1 : -1)));
         if (cantidad > 0) bolsa.set(id, cantidad); else bolsa.delete(id);
         actualizar(); verBolsa(vista === "bolsa" ? b.id : "");
+        sincronizarWhatsapp();
         aviso(p.nombre + ", unidades en la bolsa: " + cantidad);
         break;
       }
@@ -973,25 +943,43 @@
 
   function pantallaVacia() {
     portada.classList.add("sin-catalogo");
-    $("#texto-portada").innerHTML = `<p class="etiqueta">Elixir Parfum</p>
-      <h1 class="largo">Próximamente</h1>
+    $("#texto-portada").innerHTML = `<h1 class="largo">Próximamente</h1>
       <p class="descripcion">No hay fragancias disponibles en este momento.</p>`;
+    if (fuenteCatalogo === "error") {
+      $("#texto-portada").innerHTML = `<h1 class="extenso">Elixir Parfum</h1>
+        <p class="descripcion" role="alert">No pudimos cargar la colección. <button class="leer" type="button" id="reintentar">Reintentar</button></p>`;
+      $("#reintentar").addEventListener("click",()=>location.reload());
+    }
     acciones.hidden = true;
     $("#miniaturas").hidden = true;
-    $(".control").hidden = true;
-    $("#girar").hidden = true;
     grupoNotas.innerHTML = "";
   }
 
   async function iniciarAplicacion() {
+    // El catálogo y la bolsa no esperan a /api/configuracion: si WhatsApp tarda o falla,
+    // la tienda sigue siendo utilizable y el número se aplica en segundo plano al llegar.
     const datos = await APIElixir.cargarCatalogo();
+    if (MODO_ESTATICO) {
+      // En la instantánea estática el contacto se lee del propio paquete, nunca de /api.
+      TIENDA.whatsapp = await APIElixir.leerWhatsapp();
+    } else {
+      TIENDA.whatsapp = location.protocol==="file:" ? TIENDA.whatsapp : "";
+    }
     productos = datos.productos;
     destacados = productos.slice(0, 4);
     fuenteCatalogo = datos.fuente;
     document.documentElement.dataset.catalogo = fuenteCatalogo;
+    $(".catalogo-acciones").hidden = !productos.length;
+    const demo = $("#demo");
+    if (demo) demo.hidden = fuenteCatalogo !== "local";
+    $('[data-accion="guia"]').hidden = !productos.length;
+    if (fuenteCatalogo === "error") {
+      for (const b of $$(".cabecera [data-accion=buscar],.cabecera [data-accion=favoritos],#mi-bolsa")) b.disabled = true;
+    }
+    $("#modo-catalogo").hidden = botonBuscar.hidden = !productos.length;
 
     $("#modo-catalogo").innerHTML = selectorModo("claro");
-    iniciarFiltros();
+    if (productos.length) iniciarFiltros();
     cargarPreferencias();
     pintarModos();
 
@@ -999,17 +987,23 @@
       prepararMiniaturas();
       crearFondos();
       mostrar(0);
-      control();
+      pausaVisual();
     } else {
       pantallaVacia();
     }
     listar("Todas");
+    if (fuenteCatalogo === "error") $("#productos").innerHTML = '<p class="catalogo-vacio">Catálogo temporalmente fuera de servicio. <a href="#inicio">Volver a intentar desde el inicio</a></p>';
     actualizar();
     navegacion();
     if (destacados.length) {
       redimensionar();
       cargarVisor();
       arrancar();
+    }
+    if (fuenteCatalogo === "api") sincronizarWhatsapp();
+    else if (MODO_ESTATICO) {
+      actualizarBotonesWhatsapp();
+      actualizarBotonesPedidoDirecto();
     }
   }
 

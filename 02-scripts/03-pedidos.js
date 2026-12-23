@@ -3,6 +3,9 @@
 const PedidosElixir = (() => {
   const descuentoDe = (p) => Math.min(90, Math.max(0, Math.round(Number(p && p.descuento) || 0)));
 
+  const precioCentimos = (lista, descuento = 0) =>
+    Math.round(Math.round(lista * 100) * (100 - descuento) / 100);
+
   function preparar(lineas, config, opciones = {}) {
     const numero = String(config.whatsapp || "").replace(/[\s()+-]/g, "");
     const valido = /^[1-9]\d{7,14}$/.test(numero);
@@ -31,7 +34,7 @@ const PedidosElixir = (() => {
 
       // El descuento porcentual se aplica igual a Detal y a Mayor.
       const descuento = descuentoDe(p);
-      const unidadFinal = Math.round(unidadLista * (1 - descuento / 100));
+      const unidadFinal = precioCentimos(precioLista, descuento);
       const ahorroUnidad = Math.max(0, unidadLista - unidadFinal);
 
       centimos += unidadFinal * cantidad;
@@ -66,5 +69,5 @@ const PedidosElixir = (() => {
       enlace: valido && texto ? "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto) : ""
     };
   }
-  return { preparar };
+  return { preparar, precioCentimos };
 })();

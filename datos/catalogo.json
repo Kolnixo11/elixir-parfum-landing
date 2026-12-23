@@ -1,0 +1,159 @@
+[
+  {
+    "id": 1,
+    "nombre": "Oud Royal",
+    "marca": "Elixir Parfum",
+    "categoria": "Unisex",
+    "familia": "Amaderada",
+    "ml": 100,
+    "descripcion": "La rosa de Damasco se funde con la madera de oud sobre un fondo cálido de ámbar.",
+    "tipo": "Eau de Parfum",
+    "intensidad": "Intensa",
+    "momento": "Para una cena o una noche especial.",
+    "precio_detal": 89,
+    "precio_mayor": 65,
+    "descuento": 0,
+    "stock": 12,
+    "mas_vendido": true,
+    "orden": 10,
+    "notas": {
+      "salida": [
+        "azafran",
+        "pimienta-rosa"
+      ],
+      "corazon": [
+        "rosa-de-damasco"
+      ],
+      "fondo": [
+        "oud",
+        "ambar"
+      ]
+    },
+    "imagen_url": "uploads/seed-oud-royal.webp",
+    "imagenes": [
+      {
+        "imagen_url": "uploads/seed-oud-royal.webp",
+        "orden": 0
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "nombre": "Fleur de Soie",
+    "marca": "Elixir Parfum",
+    "categoria": "Damas",
+    "familia": "Floral",
+    "ml": 75,
+    "descripcion": "Un toque jugoso de lichi abre paso a la peonía y a un suave velo de almizcle blanco.",
+    "tipo": "Eau de Parfum",
+    "intensidad": "Suave",
+    "momento": "Para una mañana tranquila o una tarde al aire libre.",
+    "precio_detal": 79,
+    "precio_mayor": 59,
+    "descuento": 15,
+    "stock": 8,
+    "mas_vendido": false,
+    "orden": 20,
+    "notas": {
+      "salida": [
+        "lichi",
+        "pera"
+      ],
+      "corazon": [
+        "peonia",
+        "rosa"
+      ],
+      "fondo": [
+        "algodon",
+        "almizcle-blanco",
+        "cedro"
+      ]
+    },
+    "imagen_url": "uploads/seed-fleur-de-soie.webp",
+    "imagenes": [
+      {
+        "imagen_url": "uploads/seed-fleur-de-soie.webp",
+        "orden": 0
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "nombre": "Azur",
+    "marca": "Elixir Parfum",
+    "categoria": "Caballeros",
+    "familia": "Fresca",
+    "ml": 100,
+    "descripcion": "Bergamota y menta sobre un acorde marino que recuerda la brisa de la costa.",
+    "tipo": "Eau de Parfum",
+    "intensidad": "Media",
+    "momento": "Para el día a día, especialmente cuando hace calor.",
+    "precio_detal": 75,
+    "precio_mayor": 56,
+    "descuento": 0,
+    "stock": 15,
+    "mas_vendido": false,
+    "orden": 30,
+    "notas": {
+      "salida": [
+        "bergamota",
+        "lima"
+      ],
+      "corazon": [
+        "menta",
+        "notas-marinas"
+      ],
+      "fondo": [
+        "vetiver",
+        "cedro"
+      ]
+    },
+    "imagen_url": "uploads/seed-azur.webp",
+    "imagenes": [
+      {
+        "imagen_url": "uploads/seed-azur.webp",
+        "orden": 0
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "nombre": "Ambre Nuit",
+    "marca": "Elixir Parfum",
+    "categoria": "Unisex",
+    "familia": "Dulce",
+    "ml": 100,
+    "descripcion": "La vainilla y el ámbar se mezclan con un toque de canela y madera de sándalo.",
+    "tipo": "Eau de Parfum",
+    "intensidad": "Intensa",
+    "momento": "Para tardes frescas y planes después del atardecer.",
+    "precio_detal": 95,
+    "precio_mayor": 70,
+    "descuento": 0,
+    "stock": 6,
+    "mas_vendido": true,
+    "orden": 40,
+    "notas": {
+      "salida": [
+        "canela",
+        "mandarina"
+      ],
+      "corazon": [
+        "orquidea",
+        "vainilla"
+      ],
+      "fondo": [
+        "ambar",
+        "vainilla",
+        "sandalo"
+      ]
+    },
+    "imagen_url": "uploads/seed-ambre-nuit.webp",
+    "imagenes": [
+      {
+        "imagen_url": "uploads/seed-ambre-nuit.webp",
+        "orden": 0
+      }
+    ]
+  }
+]

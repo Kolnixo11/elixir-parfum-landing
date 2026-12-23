@@ -163,7 +163,7 @@ const FrascosElixir = (() => {
     ];
   }
   function obtenerTexturas() {
-    if (location.protocol!=="file:" || TIENDA.productos[0].frasco.startsWith("data:")) return Promise.resolve();
+    if (location.protocol!=="file:" || (typeof ELIXIR_ESTILOS!=="undefined" && ELIXIR_ESTILOS.oud?.frasco?.startsWith("data:"))) return Promise.resolve();
     // La carpeta descomprimida puede abrirse con doble clic sin servidor HTTP.
     return new Promise((ok,fallo)=>{
       const src=document.createElement("script");src.src="02-scripts/06-texturas-locales.js";
